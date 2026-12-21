@@ -1142,6 +1142,89 @@ html[data-motion="0"] .cover .cov-sheen{display:none}
   .cover .cov-sheen{display:none}
 }
 
+/* ============================================================
+   批判残りの修正
+   1) 主役・詳細は右側の題名と作者を主とし、表紙側の文字を弱める
+   2) 横画面（844x390）でも1画面目に表紙と「読む」が入る
+   3) 検索案内に読みがなを短く明記し、狭い画面でも切らない
+   ============================================================ */
+
+/* ---- 1) 表紙側を弱める（題名・作者は右側で読ませる） ---- */
+.cover.cov-quiet .cov-title{font-size:15px;font-size:8.6cqw;opacity:.40;letter-spacing:.24em;
+  transition:opacity calc(var(--dur)*.8) var(--ease)}
+.cover.cov-quiet .cov-title.long{font-size:12px;font-size:6.8cqw}
+.cover.cov-quiet .cov-title.xlong{font-size:10px;font-size:5.6cqw}
+.cover.cov-quiet .cov-author{font-size:9px;font-size:5cqw;opacity:.42;
+  transition:opacity calc(var(--dur)*.8) var(--ease)}
+.cover.cov-quiet .cov-seal{opacity:.5}
+.cover.cov-quiet .cov-num{opacity:.42}
+.f-cover:hover .cover.cov-quiet .cov-title,
+.detail-cover:hover .cover.cov-quiet .cov-title{opacity:.72}
+.f-cover:hover .cover.cov-quiet .cov-author,
+.detail-cover:hover .cover.cov-quiet .cov-author{opacity:.7}
+
+/* ホーム主役: 右側に題名1行＋作者 */
+.featured .f-title{font-family:var(--display);font-weight:900;letter-spacing:.04em;
+  font-size:clamp(27px,4.4vw,42px);line-height:1.22;margin:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.featured .f-title.long{font-size:clamp(23px,3.5vw,34px)}
+.featured .f-title.xlong{font-size:clamp(20px,2.9vw,28px)}
+.featured .f-author{font-family:var(--serif);font-size:15.5px;letter-spacing:.16em;
+  color:var(--sub);margin-top:7px}
+.featured .f-intro{margin-top:13px}
+.featured .f-side>*:nth-child(6){animation-delay:calc(var(--dur)*.5)}
+@media(max-width:640px){
+  .featured .f-title{font-size:27px}
+  .featured .f-title.long{font-size:21px}
+  .featured .f-title.xlong{font-size:18px}
+  .featured .f-author{font-size:14px;margin-top:5px}
+  .featured .f-intro{margin-top:10px;-webkit-line-clamp:3}
+}
+
+/* ---- 3) 検索案内: 読みがなを明記し、文字幅を画面に合わせて切らない ---- */
+.hero-search input{padding-left:16px;padding-right:80px}
+.hero-search input::placeholder{font-size:min(14px,3.6vw)}
+.searchbar input::placeholder{font-size:min(15px,4vw)}
+
+/* ---- 2) 横画面・背の低い画面: 導入部を1行に畳み、主役を1画面目へ ---- */
+@media (orientation:landscape) and (max-height:500px){
+  .topbar-in{height:46px}
+  .brand .b1{font-size:18px}
+  .icon-btn{width:40px;height:40px;min-height:40px}
+  .hero-in{padding-top:8px;padding-bottom:10px;gap:26px;
+    grid-template-columns:auto 1fr;align-items:center}
+  .hero-in>div:first-child{display:contents}
+  .hero h1{font-size:30px;white-space:nowrap}
+  .hero-lead,.hero-chips,.hero-stats,.hero-vert{display:none}
+  .hero-search{margin-top:0;max-width:560px;width:100%;justify-self:end}
+  .hero-search input{height:44px}
+  .hero-search .go{height:38px;min-height:38px;top:3px;right:3px;padding:0 18px}
+  #continueBlk{padding-top:8px}
+  .continue-strip{padding:6px 12px 6px 8px}
+  .continue-strip .mini{width:30px;height:42px;font-size:14px}
+  #featuredBlk{padding-top:10px}
+  .featured{grid-template-columns:104px 1fr;gap:24px;padding:0 0 4px}
+  .featured .f-label{font-size:11px;margin-bottom:5px}
+  .featured .f-title{font-size:28px}
+  .featured .f-title.long{font-size:24px}
+  .featured .f-title.xlong{font-size:21px}
+  .featured .f-author{font-size:14px;margin-top:2px}
+  .featured .f-intro{font-size:15px;line-height:1.7;margin-top:6px;max-width:44em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .featured .f-meta{margin-top:7px;font-size:12.5px}
+  .featured .f-actions{margin-top:10px}
+  .featured .f-actions .btn{min-height:44px;min-width:118px;padding:10px 18px}
+  /* 続きから読む帯があるときは紹介文を畳んででも「読む」を入れる */
+  #view-home:has(#continueBlk:not([hidden])) .featured .f-intro{display:none}
+  #view-home:has(#continueBlk:not([hidden])) .featured{grid-template-columns:92px 1fr}
+  .bottomnav-in{height:48px}
+  .bottomnav button{font-size:11px;gap:1px}
+  .bottomnav button svg{width:18px;height:18px}
+  body{padding-bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+html[data-motion="0"] .cover.cov-quiet .cov-title,
+html[data-motion="0"] .cover.cov-quiet .cov-author{transition:none}
+
 </style>
 </head>
 <body>
@@ -1180,7 +1263,7 @@ html[data-motion="0"] .cover .cov-sheen{display:none}
         <h1 data-child-html="<ruby>青空<rt>あおぞら</rt></ruby><ruby>文庫<rt>ぶんこ</rt></ruby>"><span class="ao">青空</span>文庫</h1>
         <p class="hero-lead" data-child-text="よみたい本を、きぶんや名前からさがせます。短いお話もたくさんあります。">著作権の切れた名作を、スマホで気持ちよく。作品名・作者名・読みがな、気分や分類から探せます。</p>
         <form class="hero-search" id="heroSearch">
-          <input id="heroSearchInput" type="search" placeholder="作品名・作者名で探す" autocomplete="off" aria-label="作品名・作者名・読みがな（ひらがなでも可）で探す">
+          <input id="heroSearchInput" type="search" placeholder="作品・作者・読みがなで探す" autocomplete="off" aria-label="作品名・作者名・読みがな（ひらがなでも可）で探す">
           <button class="go" type="submit" data-child-text="さがす">探す</button>
         </form>
         <div class="hero-chips" id="heroChips"></div>
@@ -1257,7 +1340,7 @@ html[data-motion="0"] .cover .cov-sheen{display:none}
     <div class="searchbar">
       <div class="field">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-        <input id="searchInput" type="search" placeholder="作品名・作者名で探す" autocomplete="off" aria-label="作品名・作者名・読みがな（ひらがなでも可）で検索">
+        <input id="searchInput" type="search" placeholder="作品・作者・読みがなで探す" autocomplete="off" aria-label="作品名・作者名・読みがな（ひらがなでも可）で検索">
       </div>
     </div>
     <div class="filters">
@@ -2342,9 +2425,10 @@ function renderFeatured(){
   var reading=(h&&h.ratio>0.005&&h.ratio<0.995);
   $("#featured").innerHTML=
     '<div class="featured">'+
-    '<button class="f-cover" data-work="'+w.id+'" aria-label="'+esc(w.title)+' '+esc(w.author)+'の詳細">'+coverHTML(w)+'</button>'+
+    '<button class="f-cover" data-work="'+w.id+'" aria-label="'+esc(w.title)+' '+esc(w.author)+'の詳細">'+coverHTML(w,"cov-quiet")+'</button>'+
     '<div class="f-side"><p class="f-label">'+(settings.childMode?"きょうの一冊":"今日の一冊")+'</p>'+
-    '<h2 class="sr-only">'+esc(w.title)+' '+esc(w.author)+'</h2>'+
+    '<h2 class="f-title'+(w.title.length>=13?" xlong":(w.title.length>=9?" long":""))+'">'+esc(w.title)+'</h2>'+
+    '<div class="f-author">'+esc(w.author)+'</div>'+
     (c.d?'<p class="f-intro">'+esc(c.d)+'</p>':"")+
     '<div class="f-meta"><span>'+esc(catLabel(w.ndc))+'</span>'+
     (c.m?'<span>読了目安 '+fmtMin(c.m)+'</span>':"")+
@@ -2589,7 +2673,7 @@ function openDetail(id,sourceEl){
   }).slice(0,5);
   $("#detailIn").innerHTML=
     '<button class="sheet-close" id="dCloseTop">×　閉じる</button>'+
-    '<div class="detail-top"><div class="detail-cover">'+coverHTML(w)+'</div>'+
+    '<div class="detail-top"><div class="detail-cover">'+coverHTML(w,"cov-quiet")+'</div>'+
     '<div class="detail-main"><h3>'+esc(w.title)+'</h3>'+
     (w.subtitle?'<div class="detail-sub">'+esc(w.subtitle)+'</div>':"")+
     '<div class="detail-author">'+esc(w.author)+'</div>'+
@@ -3224,9 +3308,9 @@ function applyChildMode(){
   });
   var guide=$("#childAiGuide"); if(guide) guide.hidden=!child;
   var heroInput=$("#heroSearchInput");
-  if(heroInput) heroInput.placeholder=child?"本の名前・書いた人":"作品名・作者名で探す";
+  if(heroInput) heroInput.placeholder=child?"本の名前・書いた人・ひらがな":"作品・作者・読みがなで探す";
   var searchInput=$("#searchInput");
-  if(searchInput) searchInput.placeholder=child?"本の名前・書いた人":"作品名・作者名で探す";
+  if(searchInput) searchInput.placeholder=child?"本の名前・書いた人・ひらがな":"作品・作者・読みがなで探す";
   var chatText=$("#chatText");
   if(chatText) chatText.placeholder=child?"例：短いどうわが読みたい":"例：切ない短編がほしい";
   var sortSel=$("#filterSort");
