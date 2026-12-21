@@ -1225,9 +1225,81 @@ html[data-motion="0"] .cover .cov-sheen{display:none}
 html[data-motion="0"] .cover.cov-quiet .cov-title,
 html[data-motion="0"] .cover.cov-quiet .cov-author{transition:none}
 
+/* ============================================================
+   批判最終の低3件
+   1) 詳細・主役の表紙から題名と作者を外し、右側だけに置く
+   2) ホームの「青空文庫」は題字だけ。横画面は右側まで使う
+   3) 操作部品はすべて44px以上
+   ============================================================ */
+
+/* ---- 3) 44px以上を全体の決まりにする ---- */
+button{min-height:44px;min-width:44px}
+input,select,textarea,summary{min-height:44px}
+.chip{min-height:44px;min-width:44px;text-align:center}
+.sec-head .more{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:flex-end}
+.reader-hint button{min-height:44px;min-width:44px}
+.lab-form input[type="text"],.lab-form textarea{min-height:48px}
+.brand{min-width:44px;min-height:44px}
+.note a,footer.site a{padding:12px 2px;margin:-12px -2px}
+.ai-settings-summary{min-height:52px}
+
+/* ---- 2a) ホームでは上部の題名を消し、大きな題字だけにする ---- */
+body[data-view="home"] .brand .b1{display:none}
+body[data-view="home"] .brand{justify-content:center}
+
+/* ---- 1) 表紙は装丁の図案だけ。題名と作者は右側で読む ---- */
+.cover.cov-bare .cov-disc{display:block;opacity:.5}
+.cover.cov-bare .cov-seal{opacity:.92}
+.cover.cov-bare .cov-num{opacity:.75}
+.cover .cov-cols{position:absolute;top:11%;right:13%;bottom:16%;width:36%;
+  display:flex;justify-content:flex-end;gap:22%;pointer-events:none}
+.cover .cov-cols i{display:block;width:2px;border-radius:2px;background:currentColor;
+  opacity:.4;transform-origin:top;animation:colGrow calc(var(--dur)*1.3) var(--ease) both}
+.cover .cov-cols i:nth-child(1){height:56%}
+.cover .cov-cols i:nth-child(2){height:88%;animation-delay:calc(var(--dur)*.12)}
+.cover .cov-cols i:nth-child(3){height:70%;animation-delay:calc(var(--dur)*.24)}
+@keyframes colGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.cover.v1 .cov-cols{top:24%}
+.cover.v5 .cov-cols{bottom:29%}
+.cover.v6 .cov-cols{right:32%}
+.cover.v2 .cov-cols{top:14%;right:16%;bottom:19%}
+html[data-motion="0"] .cover .cov-cols i{animation:none}
+@media (prefers-reduced-motion:reduce){.cover .cov-cols i{animation:none}}
+/* 右側の題名と作者を主役にする */
+.detail-main h3{font-size:clamp(27px,6.4vw,36px);letter-spacing:.04em}
+.detail-author{letter-spacing:.14em;margin-top:10px}
+.detail-meta{margin-top:9px}
+
+/* ---- 2b) 広い画面と横画面で右側を空けない ---- */
+@media(min-width:900px){
+  .hero-search{max-width:760px}
+  .hero-lead{max-width:46em}
+  .featured .f-intro{max-width:40em}
+  .featured .f-actions .btn{min-width:188px}
+  .featured .f-meta{gap:3px 28px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .topbar-in{height:48px}
+  .icon-btn{width:44px;height:44px;min-height:44px;min-width:44px}
+  .hero-in{padding-top:10px;padding-bottom:12px}
+  .hero-search{max-width:none}
+  .hero-search input{height:52px}
+  .hero-search .go{height:44px;min-height:44px;top:4px;right:4px;padding:0 20px}
+  .featured{grid-template-columns:128px 1fr;gap:28px}
+  .featured .f-title{font-size:32px}
+  .featured .f-title.long{font-size:27px}
+  .featured .f-title.xlong{font-size:23px}
+  .featured .f-intro{max-width:none}
+  .featured .f-meta{gap:3px 30px}
+  .featured .f-actions .btn{flex:1;min-height:48px}
+  #view-home:has(#continueBlk:not([hidden])) .featured{grid-template-columns:104px 1fr}
+  .bottomnav-in{height:52px}
+  .bottomnav button{min-height:44px}
+}
+
 </style>
 </head>
-<body>
+<body data-view="home">
 
 <header class="topbar">
   <div class="wrap topbar-in">
@@ -2050,6 +2122,9 @@ function coverHTML(w,cls){
   var variant=h%8;
   var len=w.title.length;
   var titleCls=len>20?"cov-title xlong":(len>11?"cov-title long":"cov-title");
+  /* cov-bare: 右側に題名と作者がある画面用。表紙には文字を置かず、
+     縦の罫の柱と円・帯・落款だけの装丁にする（二重表示の解消） */
+  var bare=(cls||"").indexOf("cov-bare")>-1;
   /* 装丁: 背の陰・紙の目・二重罫・落款・帯と円。組み合わせは作品ごとに決まる */
   return '<div class="cover v'+variant+' '+(cls||"")+'" aria-hidden="true" '+
     'style="--cov:'+col[0]+';--cov-paper:'+col[1]+'">'+
@@ -2057,9 +2132,11 @@ function coverHTML(w,cls){
     '<span class="cov-frame"></span><span class="cov-spine"></span>'+
     '<span class="cov-grain"></span><span class="cov-sheen"></span>'+
     '<span class="cov-num">No.'+w.id+'</span>'+
-    '<span class="'+titleCls+'">'+esc(w.title)+'</span>'+
+    (bare
+      ? '<span class="cov-cols"><i></i><i></i><i></i></span>'
+      : '<span class="'+titleCls+'">'+esc(w.title)+'</span>')+
     '<span class="cov-seal">青</span>'+
-    '<span class="cov-author">'+esc(w.author)+'</span></div>';
+    (bare?"":'<span class="cov-author">'+esc(w.author)+'</span>')+'</div>';
 }
 function miniHTML(w){
   var col=coverColor(w);
@@ -2229,6 +2306,7 @@ document.addEventListener("pointerdown",function(e){
 /* ================= navigation ================= */
 function nav(view){
   currentView=view;
+  document.body.dataset.view=view;
   $$(".view").forEach(function(v){ v.classList.toggle("on", v.id==="view-"+view); });
   $$("[data-nav]").forEach(function(b){
     if(b.closest(".topnav")||b.closest(".bottomnav")) b.classList.toggle("on", b.dataset.nav===view);
@@ -2425,7 +2503,7 @@ function renderFeatured(){
   var reading=(h&&h.ratio>0.005&&h.ratio<0.995);
   $("#featured").innerHTML=
     '<div class="featured">'+
-    '<button class="f-cover" data-work="'+w.id+'" aria-label="'+esc(w.title)+' '+esc(w.author)+'の詳細">'+coverHTML(w,"cov-quiet")+'</button>'+
+    '<button class="f-cover" data-work="'+w.id+'" aria-label="'+esc(w.title)+' '+esc(w.author)+'の詳細">'+coverHTML(w,"cov-bare")+'</button>'+
     '<div class="f-side"><p class="f-label">'+(settings.childMode?"きょうの一冊":"今日の一冊")+'</p>'+
     '<h2 class="f-title'+(w.title.length>=13?" xlong":(w.title.length>=9?" long":""))+'">'+esc(w.title)+'</h2>'+
     '<div class="f-author">'+esc(w.author)+'</div>'+
@@ -2673,7 +2751,7 @@ function openDetail(id,sourceEl){
   }).slice(0,5);
   $("#detailIn").innerHTML=
     '<button class="sheet-close" id="dCloseTop">×　閉じる</button>'+
-    '<div class="detail-top"><div class="detail-cover">'+coverHTML(w,"cov-quiet")+'</div>'+
+    '<div class="detail-top"><div class="detail-cover">'+coverHTML(w,"cov-bare")+'</div>'+
     '<div class="detail-main"><h3>'+esc(w.title)+'</h3>'+
     (w.subtitle?'<div class="detail-sub">'+esc(w.subtitle)+'</div>':"")+
     '<div class="detail-author">'+esc(w.author)+'</div>'+
