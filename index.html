@@ -11,33 +11,34 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f7f8f9; --surface:#ffffff; --surface2:#eef1f4; --ink:#16181c; --sub:#68707c;
+  --bg:#f7f8f9; --surface:#ffffff; --surface2:#eef1f4; --ink:#16181c; --sub:#46505d;
   --line:#e3e7ec; --sky:#1c76c4; --sky-deep:#0f4f8a; --sky-soft:#e7f1fa;
   --ink-panel:#14171c; --on-ink:#f4f6f8;
   --shadow:0 18px 44px rgba(20,32,48,.10),0 2px 8px rgba(20,32,48,.06);
   --shadow-s:0 6px 20px rgba(20,32,48,.08);
   --r:18px; --dur:.45s; --ease:cubic-bezier(.22,.9,.28,1);
+  --idle-dur:9s; --idle-shift:12px; --breath-scale:1.015; --typing-dur:1s;
   --serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
   --display:"Zen Old Mincho","Shippori Mincho",serif;
   --sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
 }
 html[data-theme="dark"]{
-  --bg:#0e1013; --surface:#171a1f; --surface2:#1f232a; --ink:#eceef1; --sub:#9aa3ae;
+  --bg:#0e1013; --surface:#171a1f; --surface2:#1f232a; --ink:#eceef1; --sub:#bcc5cf;
   --line:#262b33; --sky:#5aa9e6; --sky-deep:#8fc4f0; --sky-soft:#16283a;
   --ink-panel:#e9edf2; --on-ink:#14171c;
   --shadow:0 18px 44px rgba(0,0,0,.45); --shadow-s:0 6px 20px rgba(0,0,0,.35);
 }
 @media (prefers-color-scheme:dark){
   html[data-theme="auto"]{
-    --bg:#0e1013; --surface:#171a1f; --surface2:#1f232a; --ink:#eceef1; --sub:#9aa3ae;
+    --bg:#0e1013; --surface:#171a1f; --surface2:#1f232a; --ink:#eceef1; --sub:#bcc5cf;
     --line:#262b33; --sky:#5aa9e6; --sky-deep:#8fc4f0; --sky-soft:#16283a;
     --ink-panel:#e9edf2; --on-ink:#14171c;
     --shadow:0 18px 44px rgba(0,0,0,.45); --shadow-s:0 6px 20px rgba(0,0,0,.35);
   }
 }
 html[data-motion="0"]{--dur:0s}
-html[data-motion="1"]{--dur:.22s}
-html[data-motion="3"]{--dur:.7s}
+html[data-motion="1"]{--dur:.22s;--idle-dur:15s;--idle-shift:5px;--breath-scale:1.007;--typing-dur:1.5s}
+html[data-motion="3"]{--dur:.7s;--idle-dur:6s;--idle-shift:18px;--breath-scale:1.025;--typing-dur:.75s}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
@@ -46,7 +47,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font
   padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media(min-width:900px){body{padding-bottom:40px}}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0;padding:0;min-height:36px}
+button{cursor:pointer;background:none;border:0;padding:0;min-height:44px}
 a{color:var(--sky-deep)}
 img{max-width:100%}
 ::selection{background:var(--sky);color:#fff}
@@ -60,17 +61,17 @@ img{max-width:100%}
 .topbar-in{display:flex;align-items:center;gap:18px;height:60px}
 .brand{display:flex;align-items:baseline;gap:10px;min-height:44px;text-align:left}
 .brand .b1{font-family:var(--display);font-weight:900;font-size:21px;letter-spacing:.14em}
-.brand .b2{font-size:10px;letter-spacing:.34em;color:var(--sub);font-weight:700}
+.brand .b2{font-size:13px;letter-spacing:.24em;color:var(--sub);font-weight:700}
 .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--sky);align-self:center;flex:none}
 .topnav{display:none;gap:4px;margin-left:auto}
 @media(min-width:900px){.topnav{display:flex}}
-.topnav button{padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;color:var(--sub);
+.topnav button{min-height:44px;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;color:var(--sub);
   transition:color var(--dur) var(--ease),background var(--dur) var(--ease)}
 .topnav button:hover{color:var(--ink)}
 .topnav button.on{color:var(--ink);background:var(--surface2)}
 .top-actions{margin-left:auto;display:flex;gap:6px}
 @media(min-width:900px){.top-actions{margin-left:8px}}
-.icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--sub);
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--sub);
   transition:background var(--dur),color var(--dur)}
 .icon-btn:hover{background:var(--surface2);color:var(--ink)}
 .icon-btn svg{width:21px;height:21px}
@@ -86,57 +87,55 @@ html[data-motion="3"] .view.on{animation-name:viewInBig}
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
 .hero-sky{position:absolute;inset:0;background:
   linear-gradient(180deg,color-mix(in srgb,var(--sky) 13%,var(--bg)) 0%,var(--bg) 78%)}
-.cloud{position:absolute;border-radius:50%;background:var(--surface);opacity:.75;filter:blur(2px);
-  animation:drift calc(var(--dur)*40 + 26s) linear infinite}
+.cloud{position:absolute;border-radius:50%;background:var(--surface);opacity:.75;filter:blur(2px)}
 html[data-motion="0"] .cloud{animation:none}
 .cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
 .cloud.c1{width:180px;height:44px;top:34px;left:-60px}
 .cloud.c1::before{width:90px;height:90px;top:-46px;left:34px}
 .cloud.c1::after{width:60px;height:60px;top:-28px;left:104px}
-.cloud.c2{width:130px;height:34px;top:110px;left:38%;opacity:.5;animation-duration:calc(var(--dur)*40 + 38s)}
+.cloud.c2{width:130px;height:34px;top:110px;left:38%;opacity:.5}
 .cloud.c2::before{width:64px;height:64px;top:-32px;left:24px}
 .cloud.c2::after{width:44px;height:44px;top:-20px;left:74px}
-.cloud.c3{width:220px;height:50px;top:16px;right:-80px;opacity:.55;animation-duration:calc(var(--dur)*40 + 32s)}
+.cloud.c3{width:220px;height:50px;top:16px;right:-80px;opacity:.55}
 .cloud.c3::before{width:104px;height:104px;top:-54px;left:44px}
 .cloud.c3::after{width:70px;height:70px;top:-34px;left:126px}
-@keyframes drift{from{transform:translateX(0)}to{transform:translateX(46px)}}
-.hero-in{position:relative;padding-top:52px;padding-bottom:44px;display:grid;grid-template-columns:1fr auto;gap:24px}
-@media(max-width:640px){.hero-in{padding-top:36px;padding-bottom:34px}}
-.hero-kicker{font-size:11px;font-weight:900;letter-spacing:.42em;color:var(--sky-deep);margin:0 0 14px}
-.hero h1{font-family:var(--display);font-weight:900;font-size:clamp(52px,11vw,104px);line-height:1.08;
+.hero-in{position:relative;padding-top:20px;padding-bottom:18px;display:grid;grid-template-columns:1fr auto;gap:24px}
+@media(max-width:640px){.hero-in{padding-top:16px;padding-bottom:14px}}
+.hero-kicker{font-size:13px;font-weight:900;letter-spacing:.42em;color:var(--sky-deep);margin:0 0 8px}
+.hero h1{font-family:var(--display);font-weight:900;font-size:clamp(36px,7vw,56px);line-height:1.08;
   letter-spacing:.06em;margin:0}
 .hero h1 .ao{color:var(--sky)}
-.hero-lead{margin:18px 0 0;color:var(--sub);font-size:15px;max-width:34em}
+.hero-lead{margin:8px 0 0;color:var(--sub);font-size:15px;max-width:42em}
 .hero-lead b{color:var(--ink)}
 .hero-vert{writing-mode:vertical-rl;font-family:var(--serif);font-size:15px;letter-spacing:.5em;
   color:var(--sub);border-right:1px solid var(--line);padding-right:16px;align-self:stretch;
   display:flex;align-items:center}
 @media(max-width:640px){.hero-vert{display:none}}
-.hero-search{position:relative;margin-top:30px;max-width:680px}
-.hero-search input{width:100%;height:60px;border-radius:999px;border:1px solid var(--line);
-  background:var(--surface);padding:0 128px 0 26px;font-size:16px;box-shadow:var(--shadow-s);outline:none;
+.hero-search{position:relative;margin-top:14px;max-width:680px}
+.hero-search input{width:100%;height:52px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);padding:0 104px 0 22px;font-size:16px;box-shadow:var(--shadow-s);outline:none;
   transition:border-color var(--dur),box-shadow var(--dur)}
 .hero-search input:focus{border-color:var(--sky);box-shadow:0 0 0 4px var(--sky-soft)}
-.hero-search .go{position:absolute;right:6px;top:6px;height:48px;padding:0 26px;border-radius:999px;
+.hero-search .go{position:absolute;right:5px;top:5px;height:44px;padding:0 22px;border-radius:999px;
   background:var(--ink-panel);color:var(--on-ink);font-weight:900;font-size:14px;letter-spacing:.08em;
   transition:transform var(--dur) var(--ease),opacity var(--dur)}
 .hero-search .go:active{transform:scale(.96)}
-.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.chip{min-height:38px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
-  font-size:13px;font-weight:700;color:var(--sub);transition:all var(--dur) var(--ease)}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
+  font-size:14px;font-weight:700;color:var(--sub);transition:all var(--dur) var(--ease)}
 .chip:hover{color:var(--ink);border-color:var(--sky);transform:translateY(-1px)}
 .chip.on{background:var(--ink-panel);color:var(--on-ink);border-color:var(--ink-panel)}
-.hero-stats{display:flex;gap:34px;margin-top:34px;flex-wrap:wrap}
-.hero-stats .n{font-family:var(--display);font-size:30px;font-weight:900;line-height:1}
+.hero-stats{display:flex;gap:26px;margin-top:14px;flex-wrap:wrap}
+.hero-stats .n{font-family:var(--display);font-size:20px;font-weight:900;line-height:1}
 .hero-stats .n small{font-size:13px;color:var(--sky-deep);margin-left:3px}
-.hero-stats .l{font-size:11px;color:var(--sub);letter-spacing:.18em;font-weight:700;margin-top:5px}
+.hero-stats .l{font-size:13px;color:var(--sub);letter-spacing:.18em;font-weight:700;margin-top:5px}
 
 /* ---------- sections ---------- */
-section.blk{padding:40px 0 6px}
+section.blk{padding:34px 0 6px}
 .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:20px}
 .sec-head h2{font-family:var(--serif);font-size:24px;font-weight:800;letter-spacing:.06em;margin:0}
 .sec-head .sub{color:var(--sub);font-size:13px}
-.sec-head .more{margin-left:auto;font-size:13px;font-weight:900;color:var(--sky-deep);padding:8px 4px;min-height:38px}
+.sec-head .more{margin-left:auto;font-size:14px;font-weight:900;color:var(--sky-deep);padding:8px 4px;min-height:44px}
 .rule{height:1px;background:var(--line);margin:36px 0 0}
 
 /* book cards */
@@ -153,14 +152,14 @@ html[data-motion="0"] .book-card{animation:none}
 .cover{position:relative;aspect-ratio:3/4.1;border-radius:8px;overflow:hidden;flex:none;
   display:flex;flex-direction:column;justify-content:space-between;padding:14px 13px;color:#f7f4ec}
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,.16),transparent 42%,rgba(0,0,0,.14));pointer-events:none}
-.cover .ct{writing-mode:vertical-rl;font-family:var(--display);font-weight:900;font-size:20px;
-  letter-spacing:.1em;line-height:1.3;max-height:84%;overflow:hidden;align-self:flex-end;flex:none}
-.cover .ca{font-size:11px;letter-spacing:.1em;font-weight:700;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover .c-initial{font-family:var(--display);font-weight:900;font-size:64px;line-height:1;
+  align-self:center;margin:auto 0;text-shadow:0 2px 18px rgba(0,0,0,.18)}
+.cover .ca{font-size:13px;letter-spacing:.1em;font-weight:700;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cover .cline{width:26px;height:2px;background:currentColor;opacity:.65;margin-bottom:8px}
-.book-card .bt{font-family:var(--serif);font-weight:800;font-size:16px;line-height:1.45}
-.book-card .ba{color:var(--sub);font-size:12.5px;margin-top:2px}
+.book-card .bt{font-family:var(--serif);font-weight:800;font-size:17px;line-height:1.45}
+.book-card .ba{color:var(--sub);font-size:13.5px;margin-top:2px}
 .book-card .bmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
-.tag{font-size:10.5px;font-weight:900;letter-spacing:.06em;padding:3px 9px;border-radius:999px;
+.tag{font-size:13px;font-weight:900;letter-spacing:.06em;padding:4px 10px;border-radius:999px;
   background:var(--surface2);color:var(--sub)}
 .tag.sky{background:var(--sky-soft);color:var(--sky-deep)}
 
@@ -172,9 +171,9 @@ html[data-motion="0"] .book-card{animation:none}
 .row .mini{width:44px;height:60px;border-radius:5px;flex:none;display:grid;place-items:center;color:#f7f4ec;
   font-family:var(--display);font-weight:900;font-size:19px;position:relative;overflow:hidden}
 .row .mini::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,.18),transparent 45%,rgba(0,0,0,.15))}
-.row .rt{font-family:var(--serif);font-weight:800;font-size:16.5px;line-height:1.4}
-.row .ra{color:var(--sub);font-size:12.5px;margin-top:2px}
-.row .rmeta{margin-left:auto;text-align:right;flex:none;color:var(--sub);font-size:11.5px;font-weight:700}
+.row .rt{font-family:var(--serif);font-weight:800;font-size:17.5px;line-height:1.4}
+.row .ra{color:var(--sub);font-size:13.5px;margin-top:2px}
+.row .rmeta{margin-left:auto;text-align:right;flex:none;color:var(--sub);font-size:13px;font-weight:700}
 .row .rmeta .cat{color:var(--sky-deep)}
 .row .chev{color:var(--sub);flex:none}
 .progress-line{height:4px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:8px;width:150px;max-width:44vw}
@@ -187,14 +186,14 @@ html[data-motion="0"] .book-card{animation:none}
   text-align:left;transition:all var(--dur) var(--ease);min-height:44px}
 .mood:hover{transform:translateY(-3px);box-shadow:var(--shadow-s);border-color:transparent}
 .mood .mt{font-family:var(--serif);font-weight:800;font-size:18px}
-.mood .md{color:var(--sub);font-size:12.5px;margin-top:5px;line-height:1.55}
+.mood .md{color:var(--sub);font-size:13.5px;margin-top:5px;line-height:1.55}
 .mood .mline{width:24px;height:3px;border-radius:99px;margin-bottom:14px}
 
 /* panels */
 .panel-dark{background:var(--ink-panel);color:var(--on-ink);border-radius:26px;padding:34px 30px;
   position:relative;overflow:hidden}
 .panel-dark h3{font-family:var(--display);font-size:clamp(24px,5vw,34px);font-weight:900;margin:0 0 10px;letter-spacing:.04em;line-height:1.35}
-.panel-dark p{opacity:.72;margin:0 0 22px;font-size:14px;max-width:36em}
+.panel-dark p{opacity:.82;margin:0 0 22px;font-size:14.5px;max-width:36em}
 .panel-dark .big-vert{position:absolute;right:26px;top:50%;transform:translateY(-50%);
   writing-mode:vertical-rl;white-space:nowrap;font-family:var(--serif);letter-spacing:.4em;font-size:14px;opacity:.4}
 @media(max-width:640px){.panel-dark .big-vert{display:none}.panel-dark{padding:28px 22px}}
@@ -213,11 +212,11 @@ html[data-motion="0"] .book-card{animation:none}
 /* categories + gojuuon */
 .cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:720px){.cat-grid{grid-template-columns:repeat(4,1fr)}}
-.cat{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:16px;
+.cat-grid .cat{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:16px;
   text-align:left;transition:all var(--dur) var(--ease);min-height:44px}
-.cat:hover{border-color:var(--sky);transform:translateY(-2px)}
-.cat .ct2{font-weight:900;font-size:15px}
-.cat .cc{color:var(--sub);font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums}
+.cat-grid .cat:hover{border-color:var(--sky);transform:translateY(-2px)}
+.cat-grid .cat .ct2{font-weight:900;font-size:15px}
+.cat-grid .cat .cc{color:var(--sub);font-size:13px;margin-top:3px;font-variant-numeric:tabular-nums}
 .goju{display:flex;flex-wrap:wrap;gap:7px}
 .goju button{min-width:46px;min-height:46px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);
   background:var(--surface);font-family:var(--serif);font-weight:800;font-size:16px;transition:all var(--dur)}
@@ -232,9 +231,9 @@ html[data-motion="0"] .book-card{animation:none}
 .searchbar input:focus{border-color:var(--sky);box-shadow:0 0 0 4px var(--sky-soft)}
 .searchbar .field svg{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--sub)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-.filters select{height:42px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
-  padding:0 14px;font-size:13.5px;font-weight:700;outline:none}
-.result-count{color:var(--sub);font-size:13px;font-weight:700;padding:12px 2px}
+.filters select{height:46px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
+  padding:0 14px;font-size:14px;font-weight:700;outline:none}
+.result-count{color:var(--sub);font-size:14px;font-weight:700;padding:12px 2px}
 .result-count b{color:var(--ink);font-size:16px}
 .empty{text-align:center;padding:64px 20px;color:var(--sub)}
 .empty .et{font-family:var(--serif);font-size:20px;font-weight:800;color:var(--ink);margin-bottom:8px}
@@ -247,7 +246,7 @@ html[data-motion="0"] .book-card{animation:none}
 @media(min-width:900px){.bottomnav{display:none}}
 .bottomnav-in{display:grid;grid-template-columns:repeat(5,1fr);height:64px}
 .bottomnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  font-size:10.5px;font-weight:900;color:var(--sub);letter-spacing:.06em;position:relative;min-height:44px}
+  font-size:13px;font-weight:900;color:var(--sub);letter-spacing:.04em;position:relative;min-height:44px}
 .bottomnav button svg{width:22px;height:22px;transition:transform var(--dur) var(--ease)}
 .bottomnav button.on{color:var(--ink)}
 .bottomnav button.on svg{transform:translateY(-2px)}
@@ -272,13 +271,13 @@ html[data-motion="0"] .book-card{animation:none}
 .sheet-in{padding:18px 24px 34px}
 @media(max-width:640px){.sheet-in{padding:14px 18px 30px}}
 .detail-top{display:flex;gap:22px}
-.detail-cover{width:118px;flex:none}
-.detail-cover .cover{aspect-ratio:3/4.2}
-.detail-cover .cover .ct{font-size:17px}
+.detail-cover{width:130px;flex:none}
+.detail-cover .cover{aspect-ratio:3/4.2;padding:17px 15px}
+.detail-cover .cover .c-initial{font-size:56px}
 .detail-main{min-width:0;padding-top:4px}
 .detail-main h3{font-family:var(--display);font-size:clamp(24px,6vw,32px);font-weight:900;line-height:1.3;margin:0}
-.detail-author{font-size:15px;font-weight:700;margin-top:8px}
-.detail-sub{color:var(--sub);font-size:12.5px;margin-top:4px}
+.detail-author{font-size:16px;font-weight:700;margin-top:8px}
+.detail-sub{color:var(--sub);font-size:13.5px;margin-top:4px}
 .detail-intro{font-family:var(--serif);font-size:15.5px;line-height:1.9;margin:22px 0 0}
 .detail-actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
 .detail-actions .btn{flex:1;min-width:130px}
@@ -287,11 +286,11 @@ html[data-motion="0"] .book-card{animation:none}
   text-align:left;transition:all var(--dur);min-height:44px}
 .ai-act:hover{border-color:var(--sky);transform:translateY(-2px)}
 .ai-act .at{font-weight:900;font-size:14px}
-.ai-act .ad{color:var(--sub);font-size:12px;margin-top:3px;line-height:1.5}
+.ai-act .ad{color:var(--sub);font-size:13.5px;margin-top:3px;line-height:1.5}
 .panel-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-top:18px}
 .panel-box h4{margin:0 0 12px;font-size:14px;font-weight:900;letter-spacing:.08em}
 .seg{display:inline-flex;background:var(--surface2);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
-.seg button{min-height:38px;padding:7px 16px;border-radius:999px;font-size:13px;font-weight:900;color:var(--sub);
+.seg button{min-height:44px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:900;color:var(--sub);
   transition:all var(--dur)}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-s)}
 .ai-out{font-size:15px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
@@ -301,7 +300,7 @@ html[data-motion="0"] .book-card{animation:none}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes tp{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
 html[data-motion="0"] .typing i{animation:none}
-.note{font-size:12px;color:var(--sub);line-height:1.7}
+.note{font-size:13px;color:var(--sub);line-height:1.7}
 .err-box{background:#fdf0ef;border:1px solid #f3c6c2;color:#8c2b24;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.7}
 html[data-theme="dark"] .err-box{background:#2a1715;border-color:#4a2622;color:#f0b8b2}
 @media(prefers-color-scheme:dark){html[data-theme="auto"] .err-box{background:#2a1715;border-color:#4a2622;color:#f0b8b2}}
@@ -311,48 +310,62 @@ html[data-theme="dark"] .err-box{background:#2a1715;border-color:#4a2622;color:#
 .set-row{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .set-row:last-child{border-bottom:0}
 .set-row .sl{flex:1;min-width:150px}
-.set-row .sl .st{font-weight:900;font-size:14.5px}
-.set-row .sl .sd{color:var(--sub);font-size:12px;margin-top:2px;line-height:1.55}
-.set-row input[type="range"]{width:170px;accent-color:var(--sky);height:36px}
+.set-row .sl .st{font-weight:900;font-size:15px}
+.set-row .sl .sd{color:var(--sub);font-size:13.5px;margin-top:2px;line-height:1.55}
+.set-row input[type="range"]{width:190px;max-width:100%;height:44px;accent-color:var(--sky);
+  -webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.set-row input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--surface2)}
+.set-row input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;
+  border-radius:50%;background:var(--sky);border:3px solid var(--surface);box-shadow:var(--shadow-s);margin-top:-11px}
+.set-row input[type="range"]::-moz-range-track{height:8px;border-radius:99px;background:var(--surface2)}
+.set-row input[type="range"]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--sky);
+  border:3px solid var(--surface);box-shadow:var(--shadow-s)}
 .set-row select,.set-row input[type="text"],.set-row input[type="password"]{
   height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;
   font-size:14.5px;outline:none;max-width:100%}
 .set-row select:focus,.set-row input:focus{border-color:var(--sky)}
+.model-control{display:flex;flex-direction:column;gap:8px;width:min(340px,100%)}
+.model-control select,.model-control input[type="text"]{width:100%;text-overflow:ellipsis}
+.model-control .custom-note{font-size:13px;color:var(--sub);line-height:1.55}
+@media(max-width:640px){.model-control{width:100%}}
 .swatches{display:flex;gap:9px}
 .swatch{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);position:relative;transition:all var(--dur)}
 .swatch.on{border-color:var(--sky);transform:scale(1.1)}
 .swatch.on::after{content:"";position:absolute;inset:-7px;border:1.5px solid var(--sky);border-radius:50%}
-.toggle{width:56px;height:32px;border-radius:999px;background:var(--surface2);position:relative;flex:none;
-  transition:background var(--dur);min-height:36px}
-.toggle::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;
+.toggle{width:60px;height:44px;min-height:44px;border-radius:999px;background:transparent;position:relative;flex:none}
+.toggle::before{content:"";position:absolute;left:2px;right:2px;top:6px;bottom:6px;border-radius:999px;
+  background:var(--surface2);transition:background var(--dur)}
+.toggle::after{content:"";position:absolute;top:10px;left:6px;width:24px;height:24px;border-radius:50%;
   background:var(--surface);box-shadow:var(--shadow-s);transition:transform var(--dur) var(--ease)}
-.toggle.on{background:var(--sky)}
+.toggle.on::before{background:var(--sky)}
 .toggle.on::after{transform:translateX(24px)}
 .page-title{font-family:var(--display);font-size:clamp(30px,7vw,42px);font-weight:900;letter-spacing:.05em;margin:34px 0 6px}
-.page-lead{color:var(--sub);font-size:14px;margin:0 0 26px;max-width:40em}
+.page-lead{color:var(--sub);font-size:14.5px;margin:0 0 26px;max-width:40em}
 
 /* AI chat */
-.chat{display:flex;flex-direction:column;gap:14px;padding:8px 0 20px}
+.chat{display:flex;flex-direction:column;gap:14px;padding:8px 0 6px}
 .msg{max-width:88%;padding:15px 18px;border-radius:20px;font-size:15px;line-height:1.9;white-space:pre-wrap;
   word-break:break-word;animation:cardIn var(--dur) var(--ease) both}
 .msg.user{align-self:flex-end;background:var(--ink-panel);color:var(--on-ink);border-bottom-right-radius:6px}
 .msg.ai{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:6px}
-.msg .who{font-size:10.5px;font-weight:900;letter-spacing:.24em;opacity:.55;margin-bottom:6px}
+.msg .who{font-size:13px;font-weight:900;letter-spacing:.24em;opacity:.55;margin-bottom:6px}
 .pick-row{display:flex;flex-direction:column;gap:10px;margin-top:14px;white-space:normal}
 .pick{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:var(--sky-soft);
   border-radius:14px;padding:12px 14px;transition:transform var(--dur);min-height:44px}
 .pick:hover{transform:translateY(-2px)}
 .pick .mini{width:38px;height:52px;border-radius:4px;flex:none;display:grid;place-items:center;color:#f7f4ec;
   font-family:var(--display);font-weight:900;font-size:16px}
-.pick .pt{font-family:var(--serif);font-weight:800;font-size:15px;color:var(--ink)}
-.pick .pr{font-size:12.5px;color:var(--sub);line-height:1.6;margin-top:2px}
-.chat-input{position:sticky;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  background:var(--bg);padding:12px 0 6px;z-index:20}
-@media(min-width:900px){.chat-input{bottom:16px}}
+.pick .pt{font-family:var(--serif);font-weight:800;font-size:16px;color:var(--ink)}
+.pick .pr{font-size:13.5px;color:var(--sub);line-height:1.6;margin-top:2px}
+.chat-input{position:static;margin-top:16px}
+#view-ai .wrap{padding-bottom:28px}
+.ai-sec-head{display:flex;align-items:baseline;gap:14px;margin:26px 0 14px}
+.ai-sec-head h3{font-family:var(--serif);font-size:19px;font-weight:800;letter-spacing:.06em;margin:0}
+.ai-sec-head .sub{color:var(--sub);font-size:13.5px}
 .chat-input-in{display:flex;gap:10px;background:var(--surface);border:1px solid var(--line);
   border-radius:24px;padding:8px;box-shadow:var(--shadow-s)}
-.chat-input textarea{flex:1;border:0;background:none;resize:none;outline:none;padding:10px 12px;
-  font-size:15.5px;line-height:1.6;max-height:130px;min-height:44px}
+.chat-input textarea{flex:1;border:0;background:none;resize:none;outline:none;padding:12px;
+  font-size:16px;line-height:1.6;max-height:140px;min-height:58px}
 .send-btn{width:48px;height:48px;border-radius:50%;background:var(--sky);color:#fff;display:grid;place-items:center;flex:none;
   transition:transform var(--dur)}
 .send-btn:active{transform:scale(.92)}
@@ -381,7 +394,7 @@ html[data-theme="dark"] .err-box{background:#2a1715;border-color:#4a2622;color:#
   background:color-mix(in srgb,var(--r-bg) 88%,transparent);backdrop-filter:blur(12px);z-index:3}
 .reader-top .rt-title{flex:1;min-width:0;text-align:center}
 .reader-top .rt-title .t{font-family:var(--serif);font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reader-top .rt-title .a{font-size:11px;color:var(--r-sub)}
+.reader-top .rt-title .a{font-size:13px;color:var(--r-sub)}
 .reader .icon-btn{color:var(--r-sub)}
 .reader .icon-btn:hover{background:color-mix(in srgb,var(--r-ink) 7%,transparent);color:var(--r-ink)}
 .read-progress{height:3px;background:color-mix(in srgb,var(--r-ink) 10%,transparent);flex:none}
@@ -416,10 +429,12 @@ html[data-theme="dark"] .err-box{background:#2a1715;border-color:#4a2622;color:#
 .page-btn:active{background:color-mix(in srgb,var(--r-ink) 8%,transparent);transform:scale(.98)}
 .reader-loading{text-align:center;padding:110px 24px;color:var(--r-sub)}
 .reader-loading .rl-t{font-family:var(--serif);font-size:19px;font-weight:800;color:var(--r-ink);margin-bottom:14px}
+.reader-err-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.reader-err-kind{display:inline-block;font-size:13px;font-weight:900;letter-spacing:.14em;padding:4px 12px;border-radius:999px;background:var(--sky-soft);color:var(--sky-deep);margin-bottom:14px}
 .sel-pop{position:fixed;z-index:95;transform:translate(-50%,-115%);display:none;gap:4px;
   background:var(--ink-panel);color:var(--on-ink);border-radius:999px;padding:5px;box-shadow:var(--shadow)}
 .sel-pop.on{display:flex;animation:cardIn var(--dur) var(--ease) both}
-.sel-pop button{padding:9px 16px;border-radius:999px;font-size:13px;font-weight:900;color:inherit;min-height:40px}
+.sel-pop button{padding:10px 16px;border-radius:999px;font-size:14px;font-weight:900;color:inherit;min-height:44px}
 .sel-pop button:hover{background:rgba(127,127,127,.25)}
 .drawer{position:fixed;z-index:90;right:0;top:0;bottom:0;width:min(380px,92vw);background:var(--bg);color:var(--ink);
   transform:translateX(105%);transition:transform calc(var(--dur)*1.1) var(--ease),visibility 0s linear calc(var(--dur)*1.1);
@@ -431,14 +446,75 @@ html[data-theme="dark"] .err-box{background:#2a1715;border-color:#4a2622;color:#
   background-size:200% 100%;animation:shimmer 1.4s infinite}
 @keyframes shimmer{from{background-position:180% 0}to{background-position:-20% 0}}
 html[data-motion="0"] .skel{animation:none}
-footer.site{padding:56px 0 30px;color:var(--sub);font-size:12.5px;line-height:1.9}
+footer.site{padding:56px 0 30px;color:var(--sub);font-size:13.5px;line-height:1.9}
 footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;color:var(--ink);letter-spacing:.14em;margin-bottom:10px}
 .random-slot{font-family:var(--display);font-weight:900;font-size:clamp(24px,6vw,36px);min-height:1.5em;line-height:1.4}
-.kbd-hint{font-size:11.5px;color:var(--sub)}
+.kbd-hint{font-size:13px;color:var(--sub)}
 @media(max-width:640px){
-  .detail-top{gap:16px}.detail-cover{width:92px}
+  .detail-top{gap:16px}.detail-cover{width:104px}
   .hero-stats{gap:24px}
   .reader-text{padding:34px 22px 80px}
+}
+
+/* duplicate-title difference + easy badge + sheet close */
+.row-subtitle{color:var(--sky-deep);font-size:15px;font-weight:900}
+.dup-note{display:block;margin-top:5px;font-size:14.5px;font-weight:900;color:var(--sky-deep);line-height:1.55}
+.easy-badge{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;
+  background:var(--sky-soft);color:var(--sky-deep);font-size:13px;font-weight:900}
+.sheet-close{width:100%;min-height:54px;margin:0 0 20px;border-radius:999px;
+  border:1.5px solid var(--line);background:var(--surface);font-weight:900;font-size:16px}
+.sheet-close.bottom{margin:26px 0 0}
+.child-banner{background:var(--sky-soft);color:var(--sky-deep);border-radius:16px;
+  padding:16px 18px;font-size:16px;font-weight:900;line-height:1.7;margin:0 0 18px}
+.base-warning{font-size:13px;font-weight:700;color:var(--sky-deep);line-height:1.6}
+.base-warning.bad{color:#b3261e}
+html[data-theme="dark"] .base-warning.bad{color:#f0b8b2}
+@media(prefers-color-scheme:dark){html[data-theme="auto"] .base-warning.bad{color:#f0b8b2}}
+ruby rt{font-size:.52em;font-weight:700}
+/* child mode */
+html[data-child="1"] .hero-kicker,html[data-child="1"] .hero-vert,html[data-child="1"] .hero-stats,
+html[data-child="1"] .brand .b2,html[data-child="1"] .panel-dark .big-vert,
+html[data-child="1"] footer.site{display:none!important}
+html[data-child="1"] .hero-lead{font-size:16px}
+html[data-child="1"] .mood .mt{font-size:19px}
+html[data-child="1"] .book-card .bt,html[data-child="1"] .row .rt{font-size:18px}
+/* idle / loop animation: quiet drift, light, sheen, breathing */
+.hero-sky{overflow:hidden}
+.hero-sky::after{content:"";position:absolute;width:460px;height:460px;border-radius:50%;
+  right:-120px;top:-240px;pointer-events:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--sky) 26%,transparent) 0%,transparent 68%);
+  animation:lightDrift calc(var(--idle-dur)*1.7) ease-in-out infinite alternate}
+@keyframes lightDrift{from{transform:translate(0,0);opacity:.55}
+  to{transform:translate(calc(var(--idle-shift)*-2.2),calc(var(--idle-shift)*1.1));opacity:.95}}
+.cloud{animation:drift calc(var(--idle-dur)*3.2) ease-in-out infinite alternate}
+.cloud.c2{animation-duration:calc(var(--idle-dur)*4.1)}
+.cloud.c3{animation-duration:calc(var(--idle-dur)*3.7)}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(calc(var(--idle-shift)*3.4))}}
+.brand .dot{animation:dotPulse calc(var(--idle-dur)*.62) ease-in-out infinite alternate}
+@keyframes dotPulse{from{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--sky) 34%,transparent)}
+  to{transform:scale(1.18);box-shadow:0 0 0 7px transparent}}
+.book-card .cover::after,.detail-cover .cover::after{
+  background:linear-gradient(105deg,rgba(255,255,255,.20),transparent 42%,rgba(0,0,0,.14));
+  background-size:230% 100%;animation:coverSheen calc(var(--idle-dur)*1.25) ease-in-out infinite alternate}
+@keyframes coverSheen{from{background-position:88% 0}to{background-position:12% 0}}
+.hero-search .go,.panel-dark .btn-light,.send-btn{
+  animation:breathe calc(var(--idle-dur)*.58) ease-in-out infinite alternate}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(var(--breath-scale))}}
+.bottomnav button.on svg{animation:navBob calc(var(--idle-dur)*.5) ease-in-out infinite alternate}
+@keyframes navBob{from{transform:translateY(-1px)}to{transform:translateY(-4px)}}
+.typing i{animation-duration:var(--typing-dur)}
+.skel{animation-duration:calc(var(--idle-dur)*.22)}
+.reader-loading .typing i{width:9px;height:9px}
+html[data-motion="0"] .cloud,html[data-motion="0"] .hero-sky::after,html[data-motion="0"] .brand .dot,
+html[data-motion="0"] .book-card .cover::after,html[data-motion="0"] .detail-cover .cover::after,
+html[data-motion="0"] .hero-search .go,html[data-motion="0"] .panel-dark .btn-light,
+html[data-motion="0"] .send-btn,html[data-motion="0"] .bottomnav button.on svg,
+html[data-motion="0"] .typing i,html[data-motion="0"] .skel{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  .cloud,.hero-sky::after,.brand .dot,.book-card .cover::after,.detail-cover .cover::after,
+  .hero-search .go,.panel-dark .btn-light,.send-btn,.bottomnav button.on svg,
+  .typing i,.skel{animation:none!important}
+  html{scroll-behavior:auto}
 }
 </style>
 </head>
@@ -447,14 +523,14 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
 <header class="topbar">
   <div class="wrap topbar-in">
     <button class="brand" data-nav="home" aria-label="ホームへ">
-      <span class="dot"></span><span class="b1">青空文庫</span><span class="b2">READER</span>
+      <span class="dot"></span><span class="b1" data-child-html="<ruby>青空<rt>あおぞら</rt></ruby><ruby>文庫<rt>ぶんこ</rt></ruby>">青空文庫</span><span class="b2">READER</span>
     </button>
     <nav class="topnav" aria-label="メイン">
-      <button data-nav="home" class="on">ホーム</button>
-      <button data-nav="search">探す</button>
-      <button data-nav="ai">AI相談</button>
-      <button data-nav="library">本棚</button>
-      <button data-nav="settings">設定</button>
+      <button data-nav="home" class="on"><span data-child-text="ホーム">ホーム</span></button>
+      <button data-nav="search"><span data-child-text="さがす">探す</span></button>
+      <button data-nav="ai"><span data-child-text="AIそうだん">AI相談</span></button>
+      <button data-nav="library"><span data-child-text="ほんだな">本棚</span></button>
+      <button data-nav="settings"><span data-child-text="せってい">設定</span></button>
     </nav>
     <div class="top-actions">
       <button class="icon-btn" id="topRandom" aria-label="ランダムに一冊" title="ランダムに一冊">
@@ -476,11 +552,11 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
     <div class="wrap hero-in">
       <div>
         <p class="hero-kicker">AOZORA BUNKO READER</p>
-        <h1><span class="ao">青空</span>文庫</h1>
-        <p class="hero-lead">著作権の切れた名作を、スマホで気持ちよく。探し方は<b>気分・分類・作者・AI相談</b>から。読み方は<b>縦書き・横書き、文字の大きさ、紙の色</b>まで自分のものにできます。</p>
+        <h1 data-child-html="<ruby>青空<rt>あおぞら</rt></ruby><ruby>文庫<rt>ぶんこ</rt></ruby>"><span class="ao">青空</span>文庫</h1>
+        <p class="hero-lead" data-child-text="よみたい本を、きぶんや名前からさがせます。短いお話もたくさんあります。">著作権の切れた名作を、スマホで気持ちよく。<b>気分・分類・作者・AI相談</b>から探せます。</p>
         <form class="hero-search" id="heroSearch">
-          <input id="heroSearchInput" type="search" placeholder="作品名・作者名で探す（例：羅生門、太宰治）" autocomplete="off" aria-label="作品名・作者名で探す">
-          <button class="go" type="submit">探す</button>
+          <input id="heroSearchInput" type="search" placeholder="作品名・作者名で探す" autocomplete="off" aria-label="作品名・作者名で探す">
+          <button class="go" type="submit" data-child-text="さがす">探す</button>
         </form>
         <div class="hero-chips" id="heroChips"></div>
         <div class="hero-stats">
@@ -495,45 +571,45 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
 
   <div class="wrap">
     <section class="blk" id="continueBlk" hidden>
-      <div class="sec-head"><h2>続きから読む</h2><span class="sub">読みかけの作品</span>
-        <button class="more" data-nav="library">本棚を見る</button></div>
+      <div class="sec-head"><h2 data-child-text="つづきから読む">続きから読む</h2><span class="sub" data-child-text="とちゅうまで読んだ本">読みかけの作品</span>
+        <button class="more" data-nav="library" data-child-text="ほんだなを見る">本棚を見る</button></div>
       <div class="rows" id="continueRows"></div>
     </section>
 
     <section class="blk">
-      <div class="sec-head"><h2>気分から探す</h2><span class="sub">今の気持ちに合う一冊を</span></div>
+      <div class="sec-head"><h2 data-child-text="きぶんからさがす">気分から探す</h2><span class="sub" data-child-text="いまの気持ちに合う本">今の気持ちに合う一冊を</span></div>
       <div class="mood-grid" id="moodGrid"></div>
     </section>
 
     <section class="blk">
-      <div class="sec-head"><h2>名作の棚</h2><span class="sub">まず読むなら、ここから</span>
-        <button class="more" id="shuffleShelf">入れ替える</button></div>
+      <div class="sec-head"><h2 data-child-text="おすすめの本">名作の棚</h2><span class="sub" data-child-text="まず読むなら、ここから">まず読むなら、ここから</span>
+        <button class="more" id="shuffleShelf" data-child-text="ほかの本を見る">入れ替える</button></div>
       <div class="book-grid" id="shelfGrid"></div>
     </section>
 
     <section class="blk">
       <div class="panel-dark">
         <div class="big-vert" aria-hidden="true">相談して、見つける。</div>
-        <h3>何を読めばいいか、<br>AIと相談して決める。</h3>
-        <p>「泣ける短編が読みたい」「漱石の次に読むなら？」——気分や好みを伝えると、青空文庫の中から合う作品を選んで理由まで教えてくれます。自分のAPIキーを入れて使います。</p>
-        <button class="btn btn-light" data-nav="ai">AIに相談する</button>
-        <button class="btn" id="heroRandom" style="border:1px solid rgba(140,150,165,.5);color:inherit;margin-left:8px">運に任せる</button>
+        <h3 data-child-text="何を読もうか、AIに聞いてみよう。">何を読めばいいか、<br>AIと相談して決める。</h3>
+        <p data-child-text="「短いお話が読みたい」「わらえる本がいい」と伝えると、合う本を選んでくれます。設定は大人の人と一緒にしてください。">「泣ける短編が読みたい」「漱石の次に読むなら？」——気分や好みを伝えると、青空文庫の中から合う作品を選んで理由まで教えてくれます。自分のAPIキーを入れて使います。</p>
+        <button class="btn btn-light" data-nav="ai" data-child-text="AIにそうだんする">AIに相談する</button>
+        <button class="btn" id="heroRandom" style="border:1px solid rgba(140,150,165,.5);color:inherit;margin-left:8px" data-child-text="おまかせで選ぶ">運に任せる</button>
       </div>
     </section>
 
     <section class="blk">
-      <div class="sec-head"><h2>短く読める名作</h2><span class="sub">15分以内で読み終わるもの</span>
-        <button class="more" data-mood="short">すべて見る</button></div>
+      <div class="sec-head"><h2 data-child-text="短く読めるお話">短く読める名作</h2><span class="sub" data-child-text="すぐに読み終わるもの">15分以内で読み終わるもの</span>
+        <button class="more" data-mood="short" data-child-text="ぜんぶ見る">すべて見る</button></div>
       <div class="rows" id="shortRows"></div>
     </section>
 
     <section class="blk">
-      <div class="sec-head"><h2>分類から探す</h2><span class="sub">日本十進分類にもとづく棚</span></div>
+      <div class="sec-head"><h2 data-child-text="しゅるいからさがす">分類から探す</h2><span class="sub" data-child-text="本のしゅるいごとに分けています">日本十進分類にもとづく棚</span></div>
       <div class="cat-grid" id="catGrid"></div>
     </section>
 
     <section class="blk">
-      <div class="sec-head"><h2>作者の五十音</h2><span class="sub">作者名の頭文字から</span></div>
+      <div class="sec-head"><h2 data-child-text="書いた人の名前">作者の五十音</h2><span class="sub" data-child-text="名前のさいしょの文字から">作者名の頭文字から</span></div>
       <div class="goju" id="gojuHome"></div>
     </section>
 
@@ -541,7 +617,7 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
     <footer class="site">
       <div class="f-brand">青空文庫リーダー</div>
       <p>作品目録と本文は青空文庫（aozora.gr.jp）の公開データをもとにしています。本文は青空文庫形式テキストのミラー（aozorahack/aozorabunko_text）から取得し、ルビを付けて表示します。新しい作品など、ミラーに無いものは公式図書カードへ案内します。<br>
-      AI機能は、あなたが入力したAPIキーで各社のAPIへ直接つなぎます。キーはこのタブの中だけに保持され、送信先は選んだAPI提供元のみです。</p>
+      AI機能は、あなたが入力したAPIキーで各社のAPIへ直接つなぎます。キーは初期設定では保存せず、あなたが選んだ場合だけこの端末内に保存します。送信先は選んだAPI提供元のみです。設定と読書記録はこの端末内に自動保存されます。</p>
     </footer>
   </div>
 </div>
@@ -549,7 +625,7 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
 <!-- ============ SEARCH ============ -->
 <div class="view" id="view-search">
   <div class="wrap">
-    <h2 class="page-title">探す</h2>
+    <h2 class="page-title" data-child-text="さがす">探す</h2>
     <p class="page-lead" id="searchLead">作品名・作者名・読みがなで、全作品から探せます。</p>
     <div class="searchbar">
       <div class="field">
@@ -560,19 +636,20 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
     <div class="filters">
       <select id="filterCat" aria-label="分類"></select>
       <select id="filterSort" aria-label="並び順">
+        <option value="pick">おすすめ順</option>
         <option value="reading">五十音順</option>
         <option value="new">公開が新しい順</option>
         <option value="old">公開が古い順</option>
         <option value="author">作者順</option>
       </select>
-      <button class="chip" id="filterRandom">ランダムに一冊</button>
-      <button class="chip" id="filterClear">条件を消す</button>
+      <button class="chip" id="filterRandom" data-child-text="おまかせで一冊">ランダムに一冊</button>
+      <button class="chip" id="filterClear" data-child-text="さいしょにもどす">条件を消す</button>
     </div>
     <div class="goju" id="gojuSearch" style="margin:6px 0 2px"></div>
     <div class="result-count" id="resultCount"></div>
     <div class="rows" id="resultRows"></div>
     <div style="text-align:center;padding:26px 0 10px">
-      <button class="btn btn-ghost" id="moreBtn" hidden>もっと見る</button>
+      <button class="btn btn-ghost" id="moreBtn" hidden data-child-text="つづきを見る">もっと見る</button>
     </div>
   </div>
 </div>
@@ -580,25 +657,38 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
 <!-- ============ AI ============ -->
 <div class="view" id="view-ai">
   <div class="wrap">
-    <h2 class="page-title">AI相談</h2>
-    <p class="page-lead">気分や好みを伝えると、青空文庫の中から合う作品を選びます。要約・登場人物・言葉の解説も、作品ページから使えます。</p>
+    <h2 class="page-title" data-child-text="AIそうだん">AI相談</h2>
+    <p class="page-lead" data-child-text="読みたい気持ちを伝えると、合う本を選んでくれます。">気分や好みを伝えると、青空文庫の中から合う作品を選びます。要約・登場人物・言葉の解説も、作品ページから使えます。</p>
+    <p class="child-banner" id="childAiGuide" hidden>AIの設定は、大人の人と一緒にやってね。APIキーは大人の人のものを使います。</p>
 
+    <div class="ai-sec-head"><h3 data-child-text="AIの設定">AI設定</h3><span class="sub" data-child-text="大人の人と一緒に設定してね">サービスとAPIキー</span></div>
     <div class="set-group" id="aiConfigBox">
       <div class="set-row">
         <div class="sl"><div class="st">AIサービス</div><div class="sd">使うAPIを選んでください。NVIDIA・OpenAI・Anthropic・Googleなど主要サービスに対応しています。</div></div>
         <select id="aiProvider" aria-label="AIサービス"></select>
       </div>
       <div class="set-row" id="aiBaseRow" hidden>
-        <div class="sl"><div class="st">接続先URL</div><div class="sd">OpenAI互換APIのベースURL（例：https://example.com/v1）</div></div>
-        <input type="text" id="aiBase" placeholder="https://…/v1" style="width:260px" autocomplete="off">
+        <div class="sl"><div class="st">接続先URL</div><div class="sd">OpenAI互換APIのベースURL（例：https://example.com/v1）。httpsのURLだけ使えます。<b>APIキーはこのURLへ送られます。</b>知らないURLは入れないでください。</div></div>
+        <div class="model-control">
+          <input type="text" id="aiBase" placeholder="https://…/v1" autocomplete="off" aria-label="接続先URL">
+          <div class="base-warning" id="aiBaseWarning">キーは、ここに入れたURLへ送られます。</div>
+        </div>
       </div>
       <div class="set-row">
         <div class="sl"><div class="st">モデル</div><div class="sd" id="aiModelHint"></div></div>
-        <input type="text" id="aiModel" style="width:260px" autocomplete="off" aria-label="モデル">
+        <div class="model-control">
+          <select id="aiModelSelect" aria-label="モデルを選択"></select>
+          <input type="text" id="aiModelCustom" placeholder="モデルIDを入力（例：my-model-name）" autocomplete="off" aria-label="カスタムモデルID" hidden>
+          <div class="custom-note" id="aiModelCustomNote" hidden>一覧にないモデルを使う場合だけ、提供元のモデルIDをそのまま入力してください。</div>
+        </div>
       </div>
       <div class="set-row">
-        <div class="sl"><div class="st">APIキー</div><div class="sd">あなたのキーを入れてください。このタブの中だけに保持し、選んだAPI提供元以外へは送りません。タブを閉じると消えます。</div></div>
+        <div class="sl"><div class="st">APIキー</div><div class="sd">あなたのキーを入れてください。初期設定では保存せず、タブを閉じると消えます。選んだAPI提供元以外へは送りません。</div></div>
         <input type="password" id="aiKey" placeholder="APIキーを貼り付け" style="width:260px" autocomplete="off" aria-label="APIキー">
+      </div>
+      <div class="set-row">
+        <div class="sl"><div class="st">この端末にAPIキーを保存する</div><div class="sd">オンにした場合だけ、キーをこの端末内（ブラウザの保存領域）に保存し、次回も使えるようにします。共用の端末ではオフのままにしてください。オフに戻すと保存したキーは消えます。</div></div>
+        <button class="toggle" id="aiRememberKey" aria-label="この端末にAPIキーを保存する" aria-pressed="false"></button>
       </div>
       <div class="set-row">
         <div class="sl"><div class="st">接続テスト</div><div class="sd" id="aiTestResult">キーを入れたら、つながるか確かめられます。</div></div>
@@ -606,11 +696,12 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
       </div>
     </div>
 
+    <div class="ai-sec-head"><h3 data-child-text="そうだんする">相談する</h3><span class="sub" data-child-text="読みたい気持ちを書いてね">気分や好みを伝えてください</span></div>
     <div class="suggest" id="aiSuggest"></div>
     <div class="chat" id="chatBox"></div>
     <div class="chat-input">
       <div class="chat-input-in">
-        <textarea id="chatText" rows="1" placeholder="例：雨の日に読む、少し切ない短編がほしい" aria-label="AIへの相談"></textarea>
+        <textarea id="chatText" rows="2" placeholder="例：切ない短編がほしい" aria-label="AIへの相談"></textarea>
         <button class="send-btn" id="chatSend" aria-label="送る">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
         </button>
@@ -623,20 +714,20 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
 <!-- ============ LIBRARY ============ -->
 <div class="view" id="view-library">
   <div class="wrap">
-    <h2 class="page-title">本棚</h2>
-    <p class="page-lead">読みかけ・お気に入り・読んだ作品。記録はこのタブの中にあります。下の書き出しでファイルに保存し、読み込みで戻せます。</p>
+    <h2 class="page-title" data-child-text="ほんだな">本棚</h2>
+    <p class="page-lead">読みかけ・お気に入り・読んだ作品。記録はこの端末内に自動保存され、タブを閉じても残ります。別の端末へ移すときは下の書き出し・読み込みを使ってください。</p>
     <section class="blk" style="padding-top:6px">
-      <div class="sec-head"><h2>読みかけ</h2></div>
+      <div class="sec-head"><h2 data-child-text="とちゅうまで読んだ本">読みかけ</h2></div>
       <div class="rows" id="libContinue"></div>
       <div class="empty" id="libContinueEmpty" hidden><div class="et">まだ読みかけはありません</div>作品を開くと、ここに続きが残ります。</div>
     </section>
     <section class="blk">
-      <div class="sec-head"><h2>お気に入り</h2></div>
+      <div class="sec-head"><h2 data-child-text="すきな本">お気に入り</h2></div>
       <div class="rows" id="libFav"></div>
       <div class="empty" id="libFavEmpty" hidden><div class="et">お気に入りは空です</div>作品ページの「お気に入り」から加えられます。</div>
     </section>
     <section class="blk">
-      <div class="sec-head"><h2>読んだ作品</h2></div>
+      <div class="sec-head"><h2 data-child-text="読み終わった本">読んだ作品</h2></div>
       <div class="rows" id="libDone"></div>
       <div class="empty" id="libDoneEmpty" hidden><div class="et">まだ記録がありません</div>最後まで読むと、ここに並びます。</div>
     </section>
@@ -648,6 +739,10 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
         <input type="file" id="importFile" accept="application/json,.json" hidden>
       </div>
       <p class="note" style="margin-top:12px">書き出したファイルには、読みかけの位置・お気に入り・読んだ作品・表示設定が入ります。APIキーは含まれません。</p>
+      <div style="margin-top:22px">
+        <button class="btn btn-ghost" id="clearRecordBtn">この端末の読書記録を消す</button>
+        <p class="note" style="margin-top:10px">読みかけ・お気に入り・読んだ作品をこの端末から消します。表示設定は残ります。</p>
+      </div>
     </section>
   </div>
 </div>
@@ -655,8 +750,8 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
 <!-- ============ SETTINGS ============ -->
 <div class="view" id="view-settings">
   <div class="wrap">
-    <h2 class="page-title">設定</h2>
-    <p class="page-lead">見た目と読み方、動きの強さ。変えた内容はすぐに反映されます。</p>
+    <h2 class="page-title" data-child-text="せってい">設定</h2>
+    <p class="page-lead" data-child-text="文字の大きさや、画面の明るさを変えられます。">見た目と読み方、動きの強さ。変えた内容はすぐに反映され、この端末内に自動保存されます。</p>
     <div id="settingsMount"></div>
     <div class="set-group">
       <div class="set-row">
@@ -675,27 +770,27 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
 <nav class="bottomnav" aria-label="メイン">
   <div class="bottomnav-in">
     <button data-nav="home" class="on">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>ホーム</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg><span data-child-text="ホーム">ホーム</span></button>
     <button data-nav="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>探す</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span data-child-text="さがす">探す</span></button>
     <button data-nav="ai">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8Z"/></svg>AI相談</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8Z"/></svg><span data-child-text="AIそうだん">AI相談</span></button>
     <button data-nav="library">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>本棚</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span data-child-text="ほんだな">本棚</span></button>
     <button data-nav="settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>設定</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg><span data-child-text="せってい">設定</span></button>
   </div>
 </nav>
 
 <!-- detail sheet -->
 <div class="scrim" id="scrim"></div>
-<div class="sheet" id="detailSheet" role="dialog" aria-modal="true" aria-label="作品の詳細">
+<div class="sheet" id="detailSheet" inert role="dialog" aria-modal="true" aria-label="作品の詳細">
   <div class="sheet-grip"></div>
   <div class="sheet-in" id="detailIn"></div>
 </div>
 
 <!-- random sheet -->
-<div class="sheet" id="randomSheet" role="dialog" aria-modal="true" aria-label="ランダムに一冊">
+<div class="sheet" id="randomSheet" inert role="dialog" aria-modal="true" aria-label="ランダムに一冊">
   <div class="sheet-grip"></div>
   <div class="sheet-in" style="text-align:center">
     <p class="hero-kicker" style="margin-bottom:8px">RANDOM</p>
@@ -705,6 +800,7 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
       <button class="btn btn-ink" id="randomRead">この作品を読む</button>
       <button class="btn btn-ghost" id="randomAgain">もう一度引く</button>
       <button class="btn btn-ghost" id="randomDetail">詳細を見る</button>
+      <button class="btn btn-ghost" id="randomClose">閉じる</button>
     </div>
   </div>
 </div>
@@ -744,11 +840,10 @@ footer.site .f-brand{font-family:var(--display);font-weight:900;font-size:18px;c
   <button id="selModern">現代語に直す</button>
 </div>
 
-<div class="drawer" id="settingsDrawer" role="dialog" aria-label="表示設定">
+<div class="drawer" id="settingsDrawer" inert role="dialog" aria-label="表示設定">
   <div style="display:flex;align-items:center;justify-content:space-between">
     <h3>表示設定</h3>
-    <button class="icon-btn" id="drawerClose" aria-label="閉じる">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    <button class="btn btn-ghost" id="drawerClose" aria-label="閉じる" style="min-height:48px;padding:10px 20px">閉じる
     </button>
   </div>
   <div id="drawerMount"></div>
@@ -851,13 +946,41 @@ function coverColor(w){
 /* ================= state ================= */
 var settings = {
   theme:"auto", paper:"white", direction:"vertical", font:"mincho",
-  fontSize:18, lineHeight:2.0, width:640, ruby:true, paging:true, motion:2
+  fontSize:18, lineHeight:2.0, width:640, ruby:true, paging:true, motion:2,
+  childMode:false
 };
 if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) settings.motion = 0;
 var library = { history:{}, favorites:{}, done:{} }; /* id -> {p,ratio,at} / id->at */
+/* 端末内保存（localStorage）。設定・読書記録は自動保存。APIキーは利用者が選んだ場合のみ別キーへ。 */
+var LS_STATE="aozora-reader:v1", LS_AI="aozora-reader:ai:v1";
+function lsGet(k){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
+var persistTimer=null;
+function persistState(){
+  clearTimeout(persistTimer);
+  lsSet(LS_STATE,{settings:settings,library:library,savedAt:Date.now()});
+}
+function persistSoon(){
+  clearTimeout(persistTimer);
+  persistTimer=setTimeout(persistState,400);
+}
+(function restoreState(){
+  var saved=lsGet(LS_STATE);
+  if(!saved) return;
+  if(saved.settings && typeof saved.settings==="object"){
+    Object.keys(settings).forEach(function(k){
+      if(saved.settings[k]!==undefined) settings[k]=saved.settings[k];
+    });
+  }
+  if(saved.library && typeof saved.library==="object"){
+    ["history","favorites","done"].forEach(function(k){
+      if(saved.library[k] && typeof saved.library[k]==="object") library[k]=saved.library[k];
+    });
+  }
+})();
 var textCache = {};
 var currentWork = null, currentView = "home";
-var searchState = { q:"", cat:"", goju:"", sort:"reading", shown:50, mood:"" };
+var searchState = { q:"", cat:"", goju:"", sort:"pick", shown:50, mood:"" };
 
 function $(s,el){ return (el||document).querySelector(s); }
 function $$(s,el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); }
@@ -869,11 +992,29 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("on")},2600);
 }
 function normKana(s){
-  return String(s||"").toLowerCase()
-    .replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60)})
+  /* 目録の読みがなは濁点が落ちている（ごん狐→こんきつね）ため、検索側も同じ形にそろえる */
+  var t=String(s||"").toLowerCase()
+    .replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60)});
+  if(t.normalize) t=t.normalize("NFD").replace(/[\u3099\u309a]/g,"");
+  return t
     .replace(/[ぁぃぅぇぉっゃゅょゎ]/g,function(c){
       return {"ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お","っ":"つ","ゃ":"や","ゅ":"ゆ","ょ":"よ","ゎ":"わ"}[c];})
-    .replace(/[\s　・･]/g,"");
+    .replace(/を/g,"お").replace(/ゐ/g,"い").replace(/ゑ/g,"え")
+    .replace(/ー/g,"")
+    .replace(/おう/g,"お").replace(/えい/g,"え")
+    .replace(/[\s　・･、。,.!！?？「」『』（）()【】\[\]・:：;；/／\\|｜_-]/g,"");
+}
+function isKidsWork(w){ return String(w.ndc||"").indexOf("K91")===0; }
+function easyBadgeHTML(w){
+  var c=curated[w.id];
+  if(!isKidsWork(w)||!c||!c.m) return "";
+  if(c.m<=15) return '<span class="easy-badge">短くて読みやすい</span>';
+  if(c.m<=30) return '<span class="easy-badge">読みやすい</span>';
+  return "";
+}
+function dupNoteHTML(w){
+  return '<span class="dup-note">同じ題名の作品です：'+esc(w.author)+'／'+esc(catLabel(w.ndc))+
+    (w.year?'／'+esc(w.year)+'年公開':'')+'</span>';
 }
 function fmtMin(m){
   if(!m) return "";
@@ -881,39 +1022,44 @@ function fmtMin(m){
   var h=Math.floor(m/60), r=m%60;
   return "約"+h+"時間"+(r?r+"分":"");
 }
-function workTags(w){
-  var c=curated[w.id], tags=[];
-  tags.push(catLabel(w.ndc));
-  if(c && c.m) tags.push(fmtMin(c.m));
-  return tags;
-}
 function coverHTML(w,cls){
   var col=coverColor(w);
-  return '<div class="cover '+(cls||"")+'" style="background:linear-gradient(160deg,'+col[1]+','+col[0]+')">'+
-    '<div class="ct">'+esc(w.title)+'</div>'+
+  /* 表紙は頭文字だけにして、題名は下の大きな文字で一度だけ見せる */
+  return '<div class="cover '+(cls||"")+'" aria-hidden="true" style="background:linear-gradient(160deg,'+col[1]+','+col[0]+')">'+
+    '<div class="c-initial">'+esc(w.title.charAt(0))+'</div>'+
     '<div><div class="cline"></div><div class="ca">'+esc(w.author)+'</div></div></div>';
 }
 function miniHTML(w){
   var col=coverColor(w);
   return '<div class="mini" style="background:linear-gradient(160deg,'+col[1]+','+col[0]+')">'+esc(w.title.charAt(0))+'</div>';
 }
-function rowHTML(w,extra){
+function rowHTML(w,extra,opts){
+  opts=opts||{};
   var h=library.history[w.id];
   var prog = (h && h.ratio>0.01 && h.ratio<0.995)
     ? '<div class="progress-line"><i style="width:'+Math.round(h.ratio*100)+'%"></i></div>' : "";
   var c=curated[w.id];
-  return '<button class="row" data-work="'+w.id+'">'+miniHTML(w)+
+  return '<button class="row" data-work="'+w.id+'" aria-label="'+esc(w.title)+' '+esc(w.author)+'">'+miniHTML(w)+
     '<span style="min-width:0"><span class="rt">'+esc(w.title)+'</span>'+
-    (w.subtitle?' <span style="color:var(--sub);font-size:12px">'+esc(w.subtitle)+'</span>':"")+
-    '<span class="ra" style="display:block">'+esc(w.author)+(extra?"　"+esc(extra):"")+'</span>'+prog+'</span>'+
+    (w.subtitle?' <span class="row-subtitle">'+esc(w.subtitle)+'</span>':"")+
+    '<span class="ra" style="display:block">'+esc(w.author)+(extra?"　"+esc(extra):"")+'</span>'+
+    (opts.dup?dupNoteHTML(w):"")+easyBadgeHTML(w)+prog+'</span>'+
     '<span class="rmeta"><span class="cat">'+esc(catLabel(w.ndc))+'</span>'+
     (c&&c.m?'<br>'+fmtMin(c.m):"")+'</span>'+
     '<span class="chev">›</span></button>';
 }
+function rowsHTML(list,extraFn,dupTitles){
+  var counts={};
+  list.forEach(function(w){ var k=normKana(w.title); counts[k]=(counts[k]||0)+1; });
+  return list.map(function(w){
+    var dup=dupTitles?!!dupTitles[normKana(w.title)]:counts[normKana(w.title)]>1;
+    return rowHTML(w,extraFn?extraFn(w):"",{dup:dup});
+  }).join("");
+}
 function cardHTML(w,i){
   var c=curated[w.id];
-  return '<button class="book-card" data-work="'+w.id+'" style="--i:'+(i%8)+'">'+coverHTML(w)+
-    '<span><span class="bt">'+esc(w.title)+'</span><span class="ba" style="display:block">'+esc(w.author)+'</span></span>'+
+  return '<button class="book-card" data-work="'+w.id+'" aria-label="'+esc(w.title)+' '+esc(w.author)+'" style="--i:'+(i%8)+'">'+coverHTML(w)+
+    '<span><span class="bt">'+esc(w.title)+'</span><span class="ba" style="display:block">'+esc(w.author)+'</span>'+easyBadgeHTML(w)+'</span>'+
     '<span class="bmeta"><span class="tag sky">'+esc(catLabel(w.ndc))+'</span>'+
     (c&&c.m?'<span class="tag">'+fmtMin(c.m)+'</span>':"")+'</span></button>';
 }
@@ -953,23 +1099,40 @@ function loadCatalog(){
     var authors={}; works.forEach(function(w){ authors[w.author]=1; });
     $("#statWorks").innerHTML=works.length.toLocaleString()+"<small>作品</small>";
     $("#statAuthors").innerHTML=Object.keys(authors).length.toLocaleString()+"<small>人</small>";
-    $("#searchLead").textContent="作品名・作者名・読みがなで、全"+works.length.toLocaleString()+"作品から探せます。";
+    $("#searchLead").textContent=settings.childMode
+      ? "本の名前や、書いた人の名前でさがせます。ひらがなでも大丈夫です。"
+      : "作品名・作者名・読みがなで、全"+works.length.toLocaleString()+"作品から探せます。";
     $("#catalogInfo").textContent="青空文庫 公式目録をもとにした"+works.length.toLocaleString()+"作品（"+catalogUpdated+"時点）。本文はルビ付きテキストを取得して表示します。";
     buildHome(); buildSearchFilters(); runSearch();
     var m=location.hash.match(/#\/read\/(\d+)(?:\?p=(\d+))?/);
     if(m && byId[parseInt(m[1],10)]) openReader(byId[parseInt(m[1],10)], m[2]?parseInt(m[2],10):null);
   }).catch(function(err){
     $("#statWorks").textContent="—";
-    toast("目録の読み込みに失敗しました。再読み込みしてください。");
+    toast("本の一覧を取れませんでした。インターネットにつながっているか確かめて、もう一度開いてください。");
     console.error(err);
   });
 }
 
 /* ================= home ================= */
 var heroWords=["羅生門","太宰治","宮沢賢治","短編","泣ける","漱石","童話","随筆"];
+var childHeroWords=[["童話","どうわ"],["短編","短いお話"],["泣ける","かなしいお話"],
+  ["宮沢賢治","宮沢賢治"],["新美南吉","新美南吉"]];
+var childMoodText={
+  cry:["かなしいお話","心に残る、少し切ないお話"],
+  laugh:["わらえるお話","楽しくて、くすっと笑えるお話"],
+  think:["かんがえるお話","読んだあとに考えたくなるお話"],
+  heal:["やさしいお話","あたたかくて、ほっとするお話"],
+  adventure:["ぼうけん","旅と冒険のお話"],
+  kids:["どうわ","子どものためのお話"]
+};
+var childCatText={"913":"日本の物語","K913":"子どもの本","911":"詩（うた）","914":"日記や考えたこと",
+  "915":"旅の記録","912":"劇の台本","foreign":"外国の物語","1":"考え方の本","2":"歴史の本",
+  "3":"社会の本","4":"科学の本","5":"ものづくりの本","6":"仕事の本","7":"芸術の本","8":"言葉の本",
+  "910":"文学の本","other":"そのほか"};
 function buildHome(){
-  $("#heroChips").innerHTML=heroWords.map(function(w){
-    return '<button class="chip" data-hero-word="'+esc(w)+'">'+esc(w)+'</button>'; }).join("");
+  var chips=settings.childMode?childHeroWords:heroWords.map(function(w){return [w,w]});
+  $("#heroChips").innerHTML=chips.map(function(pair){
+    return '<button class="chip" data-hero-word="'+esc(pair[0])+'">'+esc(pair[1])+'</button>'; }).join("");
   $$("#heroChips .chip").forEach(function(b){
     b.addEventListener("click",function(){
       var w=b.dataset.heroWord;
@@ -980,18 +1143,25 @@ function buildHome(){
       openSearch({q:w});
     });
   });
-  $("#moodGrid").innerHTML=moods.map(function(m){
+  var moodList=settings.childMode
+    ? moods.filter(function(m){return m.id!=="dark"&&m.id!=="love"})
+    : moods;
+  $("#moodGrid").innerHTML=moodList.map(function(m){
+    var t=settings.childMode&&childMoodText[m.id]?childMoodText[m.id][0]:m.t;
+    var d=settings.childMode&&childMoodText[m.id]?childMoodText[m.id][1]:m.d;
     return '<button class="mood" data-mood="'+m.id+'"><span class="mline" style="background:'+m.c+';display:block"></span>'+
-      '<span class="mt">'+m.t+'</span><span class="md" style="display:block">'+m.d+'</span></button>';
+      '<span class="mt">'+t+'</span><span class="md" style="display:block">'+d+'</span></button>';
   }).join("");
   renderShelf();
   var shorts=Object.keys(curated).map(function(id){return byId[id]})
-    .filter(function(w){return w && curated[w.id].m<=15})
+    .filter(function(w){return w && curated[w.id].m<=15 &&
+      (!settings.childMode || isKidsWork(w))})
     .sort(function(a,b){return curated[a.id].m-curated[b.id].m}).slice(0,6);
-  $("#shortRows").innerHTML=shorts.map(function(w){return rowHTML(w)}).join("");
+  $("#shortRows").innerHTML=rowsHTML(shorts);
   $("#catGrid").innerHTML=categories.map(function(c){
     var n=works.filter(function(w){return c.test(w.ndc||"")}).length;
-    return '<button class="cat" data-cat="'+c.id+'"><span class="ct2">'+c.t+'</span>'+
+    var label=settings.childMode?(childCatText[c.id]||c.t):c.t;
+    return '<button class="cat" data-cat="'+c.id+'"><span class="ct2">'+label+'</span>'+
       '<span class="cc" style="display:block">'+n.toLocaleString()+'作品</span></button>';
   }).join("");
   $$("#catGrid .cat").forEach(function(b){
@@ -1003,8 +1173,10 @@ function buildHome(){
 var shelfSeed=0;
 var shelfOrder=[127,1567,752,456,623,628,773,42618,92,275,424,389,301,799,470,692,
   42,2317,776,473,201,620,682,42620,98,270,1565,637,60,2253,462,1737];
+var childShelfOrder=[92,628,637,473,472,470,456,170,1927,462];
 function renderShelf(){
-  var ids=shelfOrder.filter(function(id){return byId[id]});
+  var order=settings.childMode?childShelfOrder:shelfOrder;
+  var ids=order.filter(function(id){return byId[id]});
   var start=(shelfSeed*8)%ids.length, picked=[], seenAuthor={};
   for(var i=0;i<ids.length&&picked.length<8;i++){
     var w=byId[ids[(start+i)%ids.length]];
@@ -1036,17 +1208,17 @@ function renderContinue(){
     .filter(function(id){ var h=library.history[id]; return byId[id]&&h.ratio>0.005&&h.ratio<0.995; })
     .sort(function(a,b){return library.history[b].at-library.history[a].at});
   $("#continueBlk").hidden = ids.length===0;
-  $("#continueRows").innerHTML=ids.slice(0,4).map(function(id){
-    var h=library.history[id];
-    return rowHTML(byId[id], Math.round(h.ratio*100)+"%まで読んだ");
-  }).join("");
+  $("#continueRows").innerHTML=rowsHTML(ids.slice(0,4).map(function(id){return byId[id]}),
+    function(w){ return Math.round(library.history[w.id].ratio*100)+"%まで読んだ"; });
 }
 
 /* ================= search ================= */
 function buildSearchFilters(){
   var sel=$("#filterCat");
-  sel.innerHTML='<option value="">すべての分類</option>'+categories.map(function(c){
-    return '<option value="'+c.id+'">'+c.t+'</option>'; }).join("");
+  sel.innerHTML='<option value="">'+(settings.childMode?"ぜんぶのしゅるい":"すべての分類")+'</option>'+
+    categories.map(function(c){
+      return '<option value="'+c.id+'">'+(settings.childMode?(childCatText[c.id]||c.t):c.t)+'</option>';
+    }).join("");
   buildGoju($("#gojuSearch"),function(k){
     searchState.goju = searchState.goju===k ? "" : k;
     searchState.shown=50; syncGoju(); runSearch();
@@ -1059,19 +1231,15 @@ function syncGoju(){
 }
 function openSearch(opts){
   opts=opts||{};
-  searchState={q:opts.q||"",cat:opts.cat||"",goju:opts.goju||"",sort:"reading",shown:50,mood:opts.mood||""};
+  searchState={q:opts.q||"",cat:opts.cat||"",goju:opts.goju||"",sort:"pick",shown:50,mood:opts.mood||""};
   $("#searchInput").value=searchState.q;
   $("#filterCat").value=searchState.cat;
-  $("#filterSort").value="reading";
+  $("#filterSort").value="pick";
   syncGoju(); runSearch(); nav("search");
 }
 function openMood(moodId){
-  if(moodId==="short"){
-    searchState={q:"",cat:"",goju:"",sort:"reading",shown:50,mood:"short"};
-  }else{
-    searchState={q:"",cat:"",goju:"",sort:"reading",shown:50,mood:moodId};
-  }
-  $("#searchInput").value=""; $("#filterCat").value=""; syncGoju();
+  searchState={q:"",cat:"",goju:"",sort:"pick",shown:50,mood:moodId};
+  $("#searchInput").value=""; $("#filterCat").value=""; $("#filterSort").value="pick"; syncGoju();
   runSearch(); nav("search");
 }
 function moodWorks(moodId){
@@ -1103,25 +1271,59 @@ function searchWorks(){
     list=list.filter(function(w){return gojuRowOf(w.authorReading)===st.goju});
   }
   if(st.q){
-    var terms=st.q.split(/[\s　]+/).filter(Boolean).map(normKana);
+    var terms=st.q.split(/[\s　]+/).filter(Boolean).map(normKana).filter(Boolean);
     list=list.filter(function(w){
       var hay=normKana(w.title)+"|"+normKana(w.reading)+"|"+normKana(w.author)+"|"+
-        normKana(w.authorReading)+"|"+normKana(w.subtitle);
+        normKana(w.authorReading)+"|"+normKana(w.subtitle)+"|"+normKana(catLabel(w.ndc));
       return terms.every(function(t){return hay.indexOf(t)>-1});
     });
-    /* exact title first */
+    /* 作者名で探したら、その作者の作品を最上位に。次に題名の一致 */
     var qn=normKana(st.q);
+    var score=function(w){
+      var author=normKana(w.author), authorR=normKana(w.authorReading);
+      var title=normKana(w.title), reading=normKana(w.reading);
+      if(author===qn||authorR===qn) return 0;
+      if(author.indexOf(qn)===0||authorR.indexOf(qn)===0) return 1;
+      if(title===qn||reading===qn) return 2;
+      if(title.indexOf(qn)===0||reading.indexOf(qn)===0) return 3;
+      if(author.indexOf(qn)>-1||authorR.indexOf(qn)>-1) return 4;
+      if(reading.indexOf(qn)>-1) return 5;
+      if(title.indexOf(qn)>-1) return 6;
+      return 7;
+    };
     list=list.slice().sort(function(a,b){
-      var sa=(normKana(a.title)===qn?0:normKana(a.title).indexOf(qn)===0?1:2);
-      var sb=(normKana(b.title)===qn?0:normKana(b.title).indexOf(qn)===0?1:2);
-      return sa-sb;
+      return score(a)-score(b)
+        || ((curated[b.id]?1:0)-(curated[a.id]?1:0))
+        || (b.year||"").localeCompare(a.year||"")
+        || a.id-b.id;
     });
     return list;
   }
   list=list.slice();
-  if(st.sort==="new") list.sort(function(a,b){return (b.year||"").localeCompare(a.year||"")||b.id-a.id});
+  if(st.sort==="pick" && (st.mood==="kids"||st.cat==="K913")){
+    /* 童話・児童文学は短い順（目安のあるものを先に） */
+    list.sort(function(a,b){
+      var ma=curated[a.id]&&curated[a.id].m?curated[a.id].m:9999;
+      var mb=curated[b.id]&&curated[b.id].m?curated[b.id].m:9999;
+      return ma-mb || (a.reading||a.title).localeCompare(b.reading||b.title,"ja");
+    });
+  }
+  else if(st.sort==="new") list.sort(function(a,b){return (b.year||"").localeCompare(a.year||"")||b.id-a.id});
   else if(st.sort==="old") list.sort(function(a,b){return (a.year||"9999").localeCompare(b.year||"9999")||a.id-b.id});
   else if(st.sort==="author") list.sort(function(a,b){return (a.authorReading||"").localeCompare(b.authorReading||"","ja")});
+  else if(st.sort==="pick" && !st.mood){
+    /* おすすめ順：名作の棚→選書済み→公開が新しい順。記号始まりの題名が先頭に並ばない */
+    var rank=function(w){
+      var i=shelfOrder.indexOf(w.id);
+      if(i>-1) return i;
+      return curated[w.id]?1000:2000;
+    };
+    list.sort(function(a,b){
+      return rank(a)-rank(b)
+        || (b.year||"").localeCompare(a.year||"")
+        || b.id-a.id;
+    });
+  }
   else if(!st.mood) list.sort(function(a,b){return (a.reading||a.title).localeCompare(b.reading||b.title,"ja")});
   return list;
 }
@@ -1133,19 +1335,34 @@ function runSearch(){
     var m=moods.filter(function(x){return x.id===searchState.mood})[0];
     label=(searchState.mood==="short"?"短く読める名作":(m?m.t:""))+"　";
   }
+  if(!searchState.q && !searchState.cat && !searchState.goju && !searchState.mood && searchState.sort==="pick")
+    label="名作と新着から　";
   $("#resultCount").innerHTML=label+"<b>"+list.length.toLocaleString()+"</b> 作品"+
     (searchState.goju?"　作者「"+searchState.goju+"」行":"");
   var shown=list.slice(0,searchState.shown);
-  $("#resultRows").innerHTML=shown.length?shown.map(function(w){return rowHTML(w)}).join("")
-    :'<div class="empty"><div class="et">見つかりませんでした</div>言葉を短くするか、分類や五十音の条件を外してみてください。</div>';
+  var titleCounts={}, dupTitles={};
+  list.forEach(function(w){ var k=normKana(w.title); titleCounts[k]=(titleCounts[k]||0)+1; });
+  Object.keys(titleCounts).forEach(function(k){ if(titleCounts[k]>1) dupTitles[k]=1; });
+  $("#resultRows").innerHTML=shown.length?rowsHTML(shown,null,dupTitles)
+    :'<div class="empty"><div class="et">'+(settings.childMode?"見つからなかったよ":"見つかりませんでした")+'</div>'+
+      (settings.childMode?"言葉を短くしてみてね。ひらがなでもさがせます。"
+        :"言葉を短くするか、分類や五十音の条件を外してみてください。")+'</div>';
   $("#moreBtn").hidden=list.length<=searchState.shown;
 }
 var searchDebounce=null;
+function applySearchInput(value){
+  searchState.q=String(value||"").trim(); searchState.mood=""; searchState.shown=50; runSearch();
+}
 $("#searchInput").addEventListener("input",function(e){
   clearTimeout(searchDebounce);
-  searchDebounce=setTimeout(function(){
-    searchState.q=e.target.value.trim(); searchState.mood=""; searchState.shown=50; runSearch();
-  },180);
+  var value=e.target.value;
+  searchDebounce=setTimeout(function(){ applySearchInput(value); },120);
+});
+$("#searchInput").addEventListener("compositionend",function(e){
+  clearTimeout(searchDebounce); applySearchInput(e.target.value);
+});
+$("#searchInput").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ e.preventDefault(); clearTimeout(searchDebounce); applySearchInput(e.target.value); }
 });
 $("#filterCat").addEventListener("change",function(e){
   searchState.cat=e.target.value; searchState.shown=50; runSearch();
@@ -1163,12 +1380,15 @@ $("#heroSearch").addEventListener("submit",function(e){
 /* ================= sheets ================= */
 function openSheet(id){
   $("#scrim").classList.add("on");
-  $$(".sheet").forEach(function(s){ s.classList.toggle("on", s.id===id); });
+  $$(".sheet").forEach(function(s){
+    s.classList.toggle("on", s.id===id);
+    if(s.id===id) s.removeAttribute("inert"); else s.setAttribute("inert","");
+  });
   document.body.style.overflow="hidden";
 }
 function closeSheets(){
   $("#scrim").classList.remove("on");
-  $$(".sheet").forEach(function(s){ s.classList.remove("on"); });
+  $$(".sheet").forEach(function(s){ s.classList.remove("on"); s.setAttribute("inert",""); });
   if(!$("#reader").classList.contains("on")) document.body.style.overflow="";
 }
 $("#scrim").addEventListener("click",function(){ closeSheets(); closeDrawer(); });
@@ -1180,20 +1400,31 @@ function openDetail(id){
   currentWork=w;
   var c=curated[id], h=library.history[id];
   var fav=!!library.favorites[id];
-  var cardUrl="https://www.aozora.gr.jp/cards/"+w.person+"/card"+id+".html";
-  var sameAuthor=works.filter(function(x){return x.author===w.author&&x.id!==id}).slice(0,5);
+  var cardUrl=w.person?"https://www.aozora.gr.jp/cards/"+encodeURIComponent(w.person)+"/card"+encodeURIComponent(id)+".html":"https://www.aozora.gr.jp/";
+  var seenTitle={}; seenTitle[normKana(w.title)]=1;
+  var sameAuthor=works.filter(function(x){
+    if(x.author!==w.author||x.id===id) return false;
+    var k=normKana(x.title);
+    if(seenTitle[k]) return false;
+    seenTitle[k]=1; return true;
+  }).sort(function(a,b){
+    return (curated[b.id]?1:0)-(curated[a.id]?1:0)
+      || (b.year||"").localeCompare(a.year||"");
+  }).slice(0,5);
   $("#detailIn").innerHTML=
+    '<button class="sheet-close" id="dCloseTop">×　閉じる</button>'+
     '<div class="detail-top"><div class="detail-cover">'+coverHTML(w)+'</div>'+
     '<div class="detail-main"><h3>'+esc(w.title)+'</h3>'+
     (w.subtitle?'<div class="detail-sub">'+esc(w.subtitle)+'</div>':"")+
     '<div class="detail-author">'+esc(w.author)+'</div>'+
     '<div class="detail-sub">'+esc(catLabel(w.ndc))+(w.year?"　"+w.year+"年公開":"")+
     (c&&c.m?"　読了目安 "+fmtMin(c.m):"")+'</div>'+
-    '<div class="bmeta" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">'+
-      workTags(w).map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join("")+
-      (h&&h.ratio>0.005&&h.ratio<0.995?'<span class="tag sky">'+Math.round(h.ratio*100)+'%まで読んだ</span>':"")+
-      (library.done[id]?'<span class="tag sky">読了</span>':"")+
-    '</div></div></div>'+
+    (((h&&h.ratio>0.005&&h.ratio<0.995)||library.done[id])
+      ? '<div class="bmeta" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">'+
+        (h&&h.ratio>0.005&&h.ratio<0.995?'<span class="tag sky">'+Math.round(h.ratio*100)+'%まで読んだ</span>':"")+
+        (library.done[id]?'<span class="tag sky">読了</span>':"")+
+        '</div>' : "")+
+    '</div></div>'+
     (c&&c.d?'<p class="detail-intro">'+esc(c.d)+'</p>':"")+
     '<div class="detail-actions">'+
       '<button class="btn btn-ink" id="dRead">'+(h&&h.ratio>0.005&&h.ratio<0.995?"続きから読む":"読む")+'</button>'+
@@ -1220,14 +1451,18 @@ function openDetail(id){
     '</div>'+
     '<div class="panel-box" id="aiActBox" hidden><h4 id="aiActTitle"></h4><div class="ai-out" id="aiActOut"></div></div>'+
     (sameAuthor.length?'<div style="margin-top:26px"><div class="sec-head" style="margin-bottom:6px"><h2 style="font-size:18px">'+esc(w.author)+'の他の作品</h2></div>'+
-      '<div class="rows">'+sameAuthor.map(function(x){return rowHTML(x)}).join("")+'</div></div>':"")+
-    '<p class="note" style="margin-top:22px">底本・入力者などの情報は本文の末尾と、<a href="'+cardUrl+'" target="_blank" rel="noopener">青空文庫の図書カード</a>で確認できます。</p>';
+      '<div class="rows">'+rowsHTML(sameAuthor)+'</div></div>':"")+
+    '<p class="note" style="margin-top:22px">底本・入力者などの情報は本文の末尾と、<a href="'+cardUrl+'" target="_blank" rel="noopener">'+(w.person?"青空文庫の図書カード":"青空文庫公式")+'</a>で確認できます。</p>'+
+    '<button class="sheet-close bottom" id="dCloseBottom">×　閉じる</button>';
   openSheet("detailSheet");
   $("#detailSheet").scrollTop=0;
+  $("#dCloseTop").addEventListener("click",closeSheets);
+  $("#dCloseBottom").addEventListener("click",closeSheets);
   $("#dRead").addEventListener("click",function(){ closeSheets(); openReader(w); });
   $("#dFav").addEventListener("click",function(){
     if(library.favorites[id]){ delete library.favorites[id]; toast("お気に入りから外しました"); }
     else{ library.favorites[id]=Date.now(); toast("お気に入りに加えました"); }
+    persistState();
     openDetail(id);
   });
   segWire("#sumSpoiler",function(v){ summaryMode.spoiler=v==="1"; });
@@ -1259,7 +1494,10 @@ function openRandom(){
 }
 function spinRandom(){
   var slot=$("#randomSlot"), auth=$("#randomAuthor");
-  var pool=works.filter(function(w){return w.stem});
+  var pool=works.filter(function(w){
+    return w.stem && (!settings.childMode || isKidsWork(w));
+  });
+  if(!pool.length) pool=works.filter(function(w){return w.stem});
   var steps=settings.motion===0?1:14, i=0;
   clearInterval(randomTimer);
   randomTimer=setInterval(function(){
@@ -1270,6 +1508,7 @@ function spinRandom(){
   },settings.motion===3?55:75);
 }
 $("#randomAgain").addEventListener("click",spinRandom);
+$("#randomClose").addEventListener("click",closeSheets);
 $("#randomRead").addEventListener("click",function(){
   if(randomWork){ closeSheets(); openReader(randomWork); }
 });
@@ -1280,13 +1519,28 @@ $("#topRandom").addEventListener("click",openRandom);
 $("#heroRandom").addEventListener("click",openRandom);
 
 /* ================= text fetch & parse ================= */
+function textError(kind,message,status){
+  var e=new Error(message); e.kind=kind; if(status) e.status=status; return e;
+}
 function fetchText(w){
   if(textCache[w.id]) return Promise.resolve(textCache[w.id]);
-  if(!w.stem||!w.person) return Promise.reject(new Error("no-text"));
-  var url=TEXT_BASE+w.person+"/files/"+w.stem+"/"+w.stem+".txt";
-  return fetch(url).then(function(r){
-    if(!r.ok) throw new Error("fetch "+r.status);
+  if(!w.stem||!w.person)
+    return Promise.reject(textError("no-text","この本は、まだここでは読めません。"));
+  var url=TEXT_BASE+encodeURIComponent(w.person)+"/files/"+encodeURIComponent(w.stem)+"/"+encodeURIComponent(w.stem)+".txt";
+  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ ctrl.abort(); },25000):null;
+  return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+    if(timer) clearTimeout(timer);
+    if(r.status===404)
+      throw textError("not-found","この本は、まだここでは読めません。",404);
+    if(!r.ok)
+      throw textError("http","本の文章を取れませんでした。少し待って、もう一度試してください。",r.status);
     return r.arrayBuffer();
+  },function(err){
+    if(timer) clearTimeout(timer);
+    if(err && err.name==="AbortError")
+      throw textError("timeout","本の文章を取るのに時間がかかりすぎました。インターネットにつながっているか確かめて、もう一度試してください。");
+    throw textError("network","インターネットにつながりませんでした。つながっているか確かめて、もう一度試してください。");
   }).then(function(buf){
     var text;
     try{ text=new TextDecoder("utf-8",{fatal:true}).decode(buf); }
@@ -1362,8 +1616,11 @@ function openReader(w,paraIdx){
   document.body.style.overflow="hidden";
   $("#readerTitle").textContent=w.title;
   $("#readerAuthor").textContent=w.author;
-  $("#readerLoading").hidden=false;
-  $("#readerLoadingTitle").textContent="「"+w.title+"」を取り寄せています";
+  var loadingEl=$("#readerLoading");
+  loadingEl.hidden=false;
+  loadingEl.innerHTML='<div class="rl-t">「'+esc(w.title)+'」を開いています</div>'+
+    '<div class="typing"><i></i><i></i><i></i></div>'+
+    '<p class="note">本の文章を取っています。少し待ってね。</p>';
   $("#readerText").hidden=true;
   $("#readProgressBar").style.width="0%";
   $("#readerPct").textContent="0%";
@@ -1379,21 +1636,37 @@ function openReader(w,paraIdx){
     readerParas=data.paras.length;
     $("#readerLoading").hidden=true;
     el.hidden=false;
-    var body=$("#readerBody");
-    body.scrollTop=0; body.scrollLeft=0;
-    var target=paraIdx;
-    if(target==null && library.history[w.id]) target=library.history[w.id].p;
+    var target=correctedTarget(w,paraIdx);
+    scrollReaderToStart();
     requestAnimationFrame(function(){
-      if(target && target>0) scrollToPara(target);
+      if(target>0) scrollToPara(target); else scrollReaderToStart();
       updateProgress();
     });
     toast("本文を開きました。文字を選ぶとAIに解説してもらえます");
   }).catch(function(err){
     if(readerWork!==w) return;
+    var kind=err&&err.kind?err.kind:"network";
+    var unlisted=(kind==="no-text"||kind==="not-found");
+    var cardUrl=w.person?"https://www.aozora.gr.jp/cards/"+encodeURIComponent(w.person)+"/card"+encodeURIComponent(w.id)+".html":"https://www.aozora.gr.jp/";
+    var cardLabel=w.person?"青空文庫のページを開く":"青空文庫を開く";
     $("#readerLoading").innerHTML=
-      '<div class="rl-t">本文を取得できませんでした</div>'+
-      '<p class="note" style="max-width:30em;margin:0 auto 20px">この作品は新しいため、本文ミラーにまだ無いか、通信に失敗しました。青空文庫公式の図書カードから読めます。</p>'+
-      '<a class="btn btn-ink" href="https://www.aozora.gr.jp/cards/'+w.person+'/card'+w.id+'.html" target="_blank" rel="noopener">公式図書カードを開く</a>';
+      '<span class="reader-err-kind">'+(unlisted?"まだ読めません":"つながりませんでした")+'</span>'+
+      '<div class="rl-t">'+(unlisted?"この本は、まだここでは読めません":"本の文章を取れませんでした")+'</div>'+
+      '<p class="note" style="max-width:32em;margin:0 auto">'+
+      esc(err&&err.message?err.message:"インターネットにつながりませんでした。")+
+      (unlisted
+        ? " 青空文庫のページからは読めます。"
+        : " もう一度試すか、青空文庫のページから読んでください。")+
+      '</p>'+
+      '<div class="reader-err-actions">'+
+      (unlisted
+        ? '<a class="btn btn-ink" href="'+cardUrl+'" target="_blank" rel="noopener">'+cardLabel+'</a>'+
+          '<button class="btn btn-ghost" id="readerRetry">もう一度試す</button>'
+        : '<button class="btn btn-ink" id="readerRetry">もう一度試す</button>'+
+          '<a class="btn btn-ghost" href="'+cardUrl+'" target="_blank" rel="noopener">'+cardLabel+'</a>')+
+      '</div>';
+    var retryBtn=$("#readerRetry");
+    if(retryBtn) retryBtn.addEventListener("click",function(){ openReader(w,paraIdx); });
     console.error(err);
   });
 }
@@ -1406,34 +1679,70 @@ function closeReader(){
   renderContinue();
 }
 $("#readerBack").addEventListener("click",closeReader);
+window.addEventListener("pagehide",function(){
+  if(readerWork && !$("#readerText").hidden) saveProgress(true);
+  else persistState();
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden" && readerWork && !$("#readerText").hidden)
+    saveProgress(true);
+});
+function scrollReaderToStart(){
+  var body=$("#readerBody");
+  body.scrollTop=0;
+  /* 縦書きは右端が冒頭。ブラウザごとの scrollLeft の符号差を吸収するため右端へ寄せる */
+  body.scrollLeft=settings.direction==="vertical"?body.scrollWidth:0;
+}
+function correctedTarget(w,paraIdx){
+  var h=library.history[w.id];
+  var target=paraIdx;
+  if(target==null && h) target=h.p;
+  if(target==null || isNaN(target)) return 0;
+  target=Math.max(0,Math.min(target,Math.max(0,readerParas-1)));
+  /* 旧版で末尾段落が保存されてしまった記録は、進捗率と大きく食い違うので率から直す */
+  if(h && typeof h.ratio==="number" && readerParas>1){
+    var ratioPara=Math.round(Math.max(0,Math.min(1,h.ratio))*(readerParas-1));
+    if(Math.abs(target-ratioPara)>Math.max(8,readerParas*0.3)) target=ratioPara;
+  }
+  return target;
+}
 function scrollToPara(idx){
   var ps=$$("#readerText p");
-  if(!ps.length) return;
+  if(!ps.length || idx<=0){ scrollReaderToStart(); return; }
   var el=ps[Math.min(idx,ps.length-1)];
   el.scrollIntoView({block:"start",inline:"start",behavior:"auto"});
 }
 function currentParaIdx(){
   var body=$("#readerBody"), ps=$$("#readerText p");
   if(!ps.length) return 0;
-  var vertical=settings.direction==="vertical";
-  var br=body.getBoundingClientRect(), best=0;
-  for(var i=0;i<ps.length;i++){
-    var r=ps[i].getBoundingClientRect();
-    if(vertical){ if(r.right<=br.right+40) best=i; else break; }
-    else{ if(r.top<=br.top+80) best=i; else break; }
+  var br=body.getBoundingClientRect();
+  if(settings.direction==="vertical"){
+    /* 右端の列（いま読んでいる列）と交わる段落。左にある後続段落を拾わない */
+    var x=br.right-24;
+    for(var i=0;i<ps.length;i++){
+      var r=ps[i].getBoundingClientRect();
+      if(r.left<=x && r.right>=x) return i;
+    }
+    return ps[0].getBoundingClientRect().right<x?0:ps.length-1;
   }
-  return best;
+  var y=br.top+60;
+  for(var j=0;j<ps.length;j++){
+    var r2=ps[j].getBoundingClientRect();
+    if(r2.top<=y && r2.bottom>=y) return j;
+  }
+  return ps[0].getBoundingClientRect().top>y?0:ps.length-1;
 }
 function progressRatio(){
-  var body=$("#readerBody");
+  var body=$("#readerBody"), text=$("#readerText");
+  var br=body.getBoundingClientRect(), tr=text.getBoundingClientRect();
   if(settings.direction==="vertical"){
-    var max=body.scrollWidth-body.clientWidth;
-    if(max<=0) return 1;
-    return Math.min(1,Math.abs(body.scrollLeft)/max);
+    var max=tr.width-br.width;
+    if(max<=0) return 0;
+    return Math.max(0,Math.min(1,(tr.right-br.right)/max));
   }
-  var max2=body.scrollHeight-body.clientHeight;
-  if(max2<=0) return 1;
-  return Math.min(1,body.scrollTop/max2);
+  var max2=tr.height-br.height;
+  if(max2<=0) return 0;
+  return Math.max(0,Math.min(1,(br.top-tr.top)/max2));
 }
 function updateProgress(){
   if(!readerWork||$("#readerText").hidden) return;
@@ -1446,6 +1755,7 @@ function saveProgress(force){
   var r=progressRatio(), p=currentParaIdx();
   library.history[readerWork.id]={p:p,ratio:r,at:Date.now()};
   if(r>0.985) library.done[readerWork.id]=Date.now();
+  if(force) persistState(); else persistSoon();
   history.replaceState(null,"","#/read/"+readerWork.id+"?p="+p);
 }
 $("#readerBody").addEventListener("scroll",function(){
@@ -1518,26 +1828,28 @@ function settingsHTML(prefix){
   }
   return ''+
   '<div class="set-group">'+
-    row("画面のテーマ","アプリ全体の明るさ",seg("theme",[["auto","端末に合わせる"],["light","白"],["dark","黒"]]))+
+    row("子ども向け表示","やさしい言葉とふりがなで表示し、怖い・恋愛のカードを隠します。おすすめとおまかせは児童文学から選びます",
+      '<button class="toggle" data-set="childMode" aria-label="子ども向け表示"></button>')+
+    row("画面の明るさ","",seg("theme",[["auto","自動"],["light","白"],["dark","黒"]]))+
     row("紙の色","本文を読むときの背景",
       '<span class="swatches" data-set="paper">'+
-      [["white","#fdfdfc","白"],["cream","#f6efe0","生成り"],["sky","#eaf3fb","青空"],["green","#edf3ea","若葉"],["dark","#14171c","黒"]]
+      [["white","#fdfdfc","白"],["cream","#f6efe0","クリーム色"],["sky","#eaf3fb","うすい青"],["green","#edf3ea","うすい緑"],["dark","#14171c","黒"]]
       .map(function(o){return '<button class="swatch" data-v="'+o[0]+'" title="'+o[2]+'" aria-label="紙の色 '+o[2]+'" style="background:'+o[1]+'"></button>'}).join("")+
       '</span>')+
-    row("アニメーションの強さ","画面の動き。読書の邪魔になる場合は弱く",
-      seg("motion",[["0","なし"],["1","弱"],["2","標準"],["3","強"]]))+
+    row("動きの強さ","雲や光のゆっくりした動き。「なし」では止まります",
+      seg("motion",[["0","なし"],["1","少し"],["2","ふつう"],["3","たくさん"]]))+
   '</div>'+
   '<div class="set-group">'+
     row("文字の向き","縦書きは右から左へ進みます",seg("direction",[["vertical","縦書き"],["horizontal","横書き"]]))+
-    row("書体","",seg("font",[["mincho","明朝体"],["gothic","ゴシック体"]]))+
+    row("文字の形","",seg("font",[["mincho","明朝体"],["gothic","ゴシック体"]]))+
     row("文字の大きさ",'<span data-val="fontSize"></span>',
       '<input type="range" data-set="fontSize" min="15" max="26" step="1" aria-label="文字の大きさ">')+
-    row("行間",'<span data-val="lineHeight"></span>',
+    row("行の間隔",'<span data-val="lineHeight"></span>',
       '<input type="range" data-set="lineHeight" min="1.6" max="2.6" step="0.1" aria-label="行間">')+
     row("本文の幅","横書きのときの1行の長さ",
-      seg("width",[["560","狭い"],["640","標準"],["760","広い"]]))+
-    row("ルビ","漢字の読みがな表示",'<button class="toggle" data-set="ruby" aria-label="ルビ表示"></button>')+
-    row("タップでページ送り","画面の端をタップして進む・戻る",'<button class="toggle" data-set="paging" aria-label="タップでページ送り"></button>')+
+      seg("width",[["560","小さい幅"],["640","ふつう"],["760","広い"]]))+
+    row("ふりがな","漢字の読みがなを表示します",'<button class="toggle" data-set="ruby" aria-label="ふりがな表示"></button>')+
+    row("タップでページをめくる","画面の端をタップして進む・戻る",'<button class="toggle" data-set="paging" aria-label="タップでページをめくる"></button>')+
   '</div>';
 }
 function mountSettings(el){
@@ -1549,16 +1861,28 @@ function mountSettings(el){
         b.addEventListener("click",function(){
           var v=b.dataset.v;
           if(key==="motion"||key==="width") v=parseInt(v,10);
-          settings[key]=v; applySettings(); syncSettings();
+          var keepPara=(key==="direction"&&$("#reader").classList.contains("on")&&!$("#readerText").hidden)
+            ? currentParaIdx() : null;
+          settings[key]=v; applySettings(); syncSettings(); persistState();
+          if(keepPara!=null) requestAnimationFrame(function(){ scrollToPara(keepPara); updateProgress(); });
         });
       });
     }else if(ctrl.type==="range"){
       ctrl.addEventListener("input",function(){
-        settings[key]=parseFloat(ctrl.value); applySettings(); syncSettings();
+        settings[key]=parseFloat(ctrl.value); applySettings(); syncSettings(); persistSoon();
       });
     }else if(ctrl.classList.contains("toggle")){
       ctrl.addEventListener("click",function(){
-        settings[key]=!settings[key]; applySettings(); syncSettings();
+        settings[key]=!settings[key]; applySettings(); syncSettings(); persistState();
+        if(key==="childMode" && works.length){
+          buildHome(); buildSearchFilters();
+          $("#filterCat").value=searchState.cat;
+          $("#searchLead").textContent=settings.childMode
+            ? "本の名前や、書いた人の名前でさがせます。ひらがなでも大丈夫です。"
+            : "作品名・作者名・読みがなで、全"+works.length.toLocaleString()+"作品から探せます。";
+          runSearch(); renderLibrary(); renderContinue();
+          if(typeof buildAiSuggest==="function") buildAiSuggest();
+        }
       });
     }
   });
@@ -1575,12 +1899,44 @@ function syncSettings(){
       ctrl.setAttribute("aria-pressed", !!v);
     }
   });
-  $$('[data-val="fontSize"]').forEach(function(el){ el.textContent=settings.fontSize+"px"; });
-  $$('[data-val="lineHeight"]').forEach(function(el){ el.textContent=Number(settings.lineHeight).toFixed(1); });
+  $$('[data-val="fontSize"]').forEach(function(el){
+    el.textContent=settings.fontSize<=16?"小さい":settings.fontSize<=19?"ふつう":
+      settings.fontSize<=22?"大きい":"とても大きい";
+  });
+  $$('[data-val="lineHeight"]').forEach(function(el){
+    el.textContent=settings.lineHeight<1.9?"せまい":settings.lineHeight<=2.2?"ふつう":"広い";
+  });
+}
+function applyChildMode(){
+  var child=!!settings.childMode;
+  document.documentElement.dataset.child=child?"1":"0";
+  $$("[data-child-text],[data-child-html]").forEach(function(el){
+    if(el.dataset.origHtml==null) el.dataset.origHtml=el.innerHTML;
+    if(child){
+      if(el.dataset.childHtml) el.innerHTML=el.dataset.childHtml;
+      else el.textContent=el.dataset.childText;
+    }else{
+      el.innerHTML=el.dataset.origHtml;
+    }
+  });
+  var guide=$("#childAiGuide"); if(guide) guide.hidden=!child;
+  var heroInput=$("#heroSearchInput");
+  if(heroInput) heroInput.placeholder=child?"本の名前・書いた人の名前":"作品名・作者名で探す";
+  var searchInput=$("#searchInput");
+  if(searchInput) searchInput.placeholder=child?"本の名前・書いた人の名前・ひらがな":"作品名・作者名・読みがな";
+  var chatText=$("#chatText");
+  if(chatText) chatText.placeholder=child?"例：短いどうわが読みたい":"例：切ない短編がほしい";
+  var sortSel=$("#filterSort");
+  if(sortSel){
+    var labels=child?["おすすめ順","名前の順","新しい順","古い順","書いた人の順"]
+                    :["おすすめ順","五十音順","公開が新しい順","公開が古い順","作者順"];
+    Array.prototype.forEach.call(sortSel.options,function(opt,i){ if(labels[i]) opt.textContent=labels[i]; });
+  }
 }
 function applySettings(){
   document.documentElement.dataset.theme=settings.theme;
   document.documentElement.dataset.motion=String(settings.motion);
+  applyChildMode();
   applyReaderSettings();
 }
 function applyReaderSettings(){
@@ -1597,11 +1953,13 @@ function applyReaderSettings(){
   requestAnimationFrame(updateProgress);
 }
 function openDrawer(){
+  $("#settingsDrawer").removeAttribute("inert");
   $("#settingsDrawer").classList.add("on");
   $("#scrim").classList.add("on");
 }
 function closeDrawer(){
   $("#settingsDrawer").classList.remove("on");
+  $("#settingsDrawer").setAttribute("inert","");
   if(!$$(".sheet.on").length) $("#scrim").classList.remove("on");
 }
 $("#readerSettingsBtn").addEventListener("click",openDrawer);
@@ -1615,16 +1973,16 @@ function renderLibrary(){
   var cont=Object.keys(library.history).map(Number)
     .filter(function(id){var h=library.history[id];return byId[id]&&h.ratio>0.005&&h.ratio<0.995})
     .sort(function(a,b){return library.history[b].at-library.history[a].at});
-  $("#libContinue").innerHTML=cont.map(function(id){
-    return rowHTML(byId[id],Math.round(library.history[id].ratio*100)+"%まで読んだ"); }).join("");
+  $("#libContinue").innerHTML=rowsHTML(cont.map(function(id){return byId[id]}),
+    function(w){ return Math.round(library.history[w.id].ratio*100)+"%まで読んだ"; });
   $("#libContinueEmpty").hidden=cont.length>0;
   var fav=Object.keys(library.favorites).map(Number).filter(function(id){return byId[id]})
     .sort(function(a,b){return library.favorites[b]-library.favorites[a]});
-  $("#libFav").innerHTML=fav.map(function(id){return rowHTML(byId[id])}).join("");
+  $("#libFav").innerHTML=rowsHTML(fav.map(function(id){return byId[id]}));
   $("#libFavEmpty").hidden=fav.length>0;
   var done=Object.keys(library.done).map(Number).filter(function(id){return byId[id]})
     .sort(function(a,b){return library.done[b]-library.done[a]});
-  $("#libDone").innerHTML=done.map(function(id){return rowHTML(byId[id],"読了")}).join("");
+  $("#libDone").innerHTML=rowsHTML(done.map(function(id){return byId[id]}),function(){return "読了"});
   $("#libDoneEmpty").hidden=done.length>0;
 }
 $("#exportBtn").addEventListener("click",function(){
@@ -1643,56 +2001,339 @@ $("#importFile").addEventListener("change",function(e){
   var file=e.target.files[0]; if(!file) return;
   file.text().then(function(t){
     var data=JSON.parse(t);
-    if(data.library) library=data.library;
+    if(data.library){
+      library={history:{},favorites:{},done:{}};
+      ["history","favorites","done"].forEach(function(k){
+        if(data.library[k] && typeof data.library[k]==="object") library[k]=data.library[k];
+      });
+    }
     if(data.settings){ Object.assign(settings,data.settings); applySettings(); syncSettings(); }
+    persistState();
     renderLibrary(); renderContinue();
     toast("記録を読み込みました。続きから読めます");
   }).catch(function(){ toast("読み込めませんでした。書き出したファイルか確認してください"); });
   e.target.value="";
 });
+var clearArmed=false, clearTimer=null;
+$("#clearRecordBtn").addEventListener("click",function(){
+  var btn=this;
+  if(!clearArmed){
+    clearArmed=true;
+    btn.textContent="本当に消しますか？もう一度押すと消えます";
+    clearTimer=setTimeout(function(){
+      clearArmed=false; btn.textContent="この端末の読書記録を消す";
+    },4000);
+    return;
+  }
+  clearTimeout(clearTimer); clearArmed=false;
+  btn.textContent="この端末の読書記録を消す";
+  library={history:{},favorites:{},done:{}};
+  persistState(); renderLibrary(); renderContinue();
+  toast("この端末の読書記録を消しました");
+});
 /* ================= AI ================= */
+var CUSTOM_MODEL="__custom__";
 var providers = {
   nvidia:{name:"NVIDIA NIM",kind:"openai",base:"https://integrate.api.nvidia.com/v1",
     model:"meta/llama-3.3-70b-instruct",
-    hint:"NVIDIAのAPIキー（nvapi-…）を使います。モデル名は変更できます。"},
+    hint:"NVIDIAのAPIキー（nvapi-…）を使います。モデルは一覧から選ぶだけです。",
+    models:[
+      ["meta/llama-3.3-70b-instruct","Llama 3.3 70B（おすすめ）"],
+      ["meta/llama-4-maverick-17b-128e-instruct","Llama 4 Maverick"],
+      ["deepseek-ai/deepseek-v4-pro","DeepSeek V4 Pro（高性能）"],
+      ["deepseek-ai/deepseek-v4-flash","DeepSeek V4 Flash（速い）"],
+      ["qwen/qwen3.5-397b-a17b","Qwen3.5 397B"],
+      ["moonshotai/kimi-k2.6","Kimi K2.6"],
+      ["nvidia/llama-3.3-nemotron-super-49b-v1.5","Nemotron Super 49B"],
+      ["mistralai/mistral-large-3-675b-instruct-2512","Mistral Large 3"],
+      ["z-ai/glm-5.1","GLM 5.1"],
+      ["meta/llama-3.1-8b-instruct","Llama 3.1 8B（軽い・速い）"]
+    ]},
   openai:{name:"OpenAI",kind:"openai",base:"https://api.openai.com/v1",
-    model:"gpt-4o-mini",hint:"OpenAIのAPIキー（sk-…）を使います。"},
+    model:"gpt-6.1-terra",hint:"OpenAIのAPIキー（sk-…）を使います。モデルは一覧から選ぶだけです。",
+    models:[
+      ["gpt-6.1-terra","GPT-6.1 Terra（おすすめ・バランス）"],
+      ["gpt-6-luna","GPT-6 Luna（安い・速い）"],
+      ["gpt-6.2-sol","GPT-6.2 Sol（高性能）"],
+      ["gpt-6.3-astra","GPT-6.3 Astra（最高性能）"],
+      ["gpt-6.2-astra","GPT-6.2 Astra"],
+      ["gpt-5.6-terra","GPT-5.6 Terra"],
+      ["gpt-5.6-luna","GPT-5.6 Luna（安い）"],
+      ["gpt-5.6-sol","GPT-5.6 Sol"]
+    ]},
   anthropic:{name:"Anthropic Claude",kind:"anthropic",base:"https://api.anthropic.com/v1",
-    model:"claude-sonnet-4-5",hint:"AnthropicのAPIキー（sk-ant-…）を使います。"},
+    model:"claude-sonnet-5-5",hint:"AnthropicのAPIキー（sk-ant-…）を使います。モデルは一覧から選ぶだけです。",
+    models:[
+      ["claude-sonnet-5-5","Claude Sonnet 5.5（おすすめ）"],
+      ["claude-haiku-5-5","Claude Haiku 5.5（安い・速い）"],
+      ["claude-opus-5-5","Claude Opus 5.5（高性能）"],
+      ["claude-fable-5-2","Claude Fable 5.2（最高性能）"],
+      ["claude-sonnet-5","Claude Sonnet 5"],
+      ["claude-opus-5","Claude Opus 5"],
+      ["claude-sonnet-4-6","Claude Sonnet 4.6"],
+      ["claude-haiku-4-5","Claude Haiku 4.5"]
+    ]},
   google:{name:"Google Gemini",kind:"gemini",base:"https://generativelanguage.googleapis.com/v1beta",
-    model:"gemini-2.5-flash",hint:"Google AI StudioのAPIキーを使います。"},
+    model:"gemini-4-hydrogen",hint:"Google AI StudioのAPIキーを使います。モデルは一覧から選ぶだけです。",
+    models:[
+      ["gemini-4-hydrogen","Gemini 4 Hydrogen（おすすめ）"],
+      ["gemini-3.5-flash-lite","Gemini 3.5 Flash-Lite（安い・速い）"],
+      ["gemini-3.8-flash","Gemini 3.8 Flash"],
+      ["gemini-4-neon","Gemini 4 Neon（高性能）"],
+      ["gemini-4-carbon","Gemini 4 Carbon（最高性能）"],
+      ["gemini-3.1-pro-preview","Gemini 3.1 Pro（プレビュー）"],
+      ["gemini-2.5-flash-lite","Gemini 2.5 Flash-Lite"]
+    ]},
   openrouter:{name:"OpenRouter",kind:"openai",base:"https://openrouter.ai/api/v1",
-    model:"openai/gpt-4o-mini",hint:"OpenRouterのキーで、多くのモデルが使えます。"},
+    model:"openai/gpt-6-luna",hint:"OpenRouterのキーで、各社のモデルが使えます。一覧から選ぶだけです。",
+    models:[
+      ["openai/gpt-6-luna","GPT-6 Luna（おすすめ・安い）"],
+      ["anthropic/claude-sonnet-5.5","Claude Sonnet 5.5"],
+      ["anthropic/claude-haiku-5.5","Claude Haiku 5.5（安い・速い）"],
+      ["anthropic/claude-opus-5.5","Claude Opus 5.5（高性能）"],
+      ["openai/gpt-6.2-sol","GPT-6.2 Sol（高性能）"],
+      ["google/gemini-4-hydrogen","Gemini 4 Hydrogen"],
+      ["google/gemini-3.8-flash","Gemini 3.8 Flash"],
+      ["google/gemini-3.5-flash-lite","Gemini 3.5 Flash-Lite（安い）"],
+      ["deepseek/deepseek-v4.1-flash","DeepSeek V4.1 Flash（安い）"],
+      ["deepseek/deepseek-v4-pro","DeepSeek V4 Pro"],
+      ["mistralai/mistral-small-2603","Mistral Small 4"],
+      ["x-ai/grok-4.7","Grok 4.7"]
+    ]},
   groq:{name:"Groq",kind:"openai",base:"https://api.groq.com/openai/v1",
-    model:"llama-3.3-70b-versatile",hint:"GroqのAPIキーを使います。応答が速いのが特徴です。"},
+    model:"openai/gpt-oss-120b",hint:"GroqのAPIキーを使います。応答が速いのが特徴です。",
+    models:[
+      ["openai/gpt-oss-120b","GPT-OSS 120B（おすすめ）"],
+      ["openai/gpt-oss-20b","GPT-OSS 20B（安い・速い）"],
+      ["qwen/qwen3.8-27b","Qwen3.8 27B（プレビュー）"],
+      ["llama-3.3-70b-versatile","Llama 3.3 70B（企業向け）"],
+      ["llama-3.1-8b-instant","Llama 3.1 8B（企業向け・速い）"]
+    ]},
   deepseek:{name:"DeepSeek",kind:"openai",base:"https://api.deepseek.com/v1",
-    model:"deepseek-chat",hint:"DeepSeekのAPIキーを使います。"},
+    model:"deepseek-v4-flash",hint:"DeepSeekのAPIキーを使います。モデルは一覧から選ぶだけです。",
+    models:[
+      ["deepseek-v4-flash","DeepSeek V4 Flash（おすすめ・安い）"],
+      ["deepseek-v4-pro","DeepSeek V4 Pro（高性能）"]
+    ]},
   mistral:{name:"Mistral AI",kind:"openai",base:"https://api.mistral.ai/v1",
-    model:"mistral-small-latest",hint:"MistralのAPIキーを使います。"},
+    model:"mistral-small-latest",hint:"MistralのAPIキーを使います。モデルは一覧から選ぶだけです。",
+    models:[
+      ["mistral-small-latest","Mistral Small（おすすめ・バランス）"],
+      ["mistral-large-latest","Mistral Large（高性能）"],
+      ["mistral-5-flash","Mistral 5 Flash（プレビュー）"],
+      ["mistral-5-nano","Mistral 5 Nano（プレビュー・安い）"],
+      ["ministral-14b-latest","Ministral 14B"],
+      ["ministral-8b-latest","Ministral 8B（安い・速い）"],
+      ["ministral-3b-latest","Ministral 3B（最安）"]
+    ]},
   xai:{name:"xAI Grok",kind:"openai",base:"https://api.x.ai/v1",
-    model:"grok-3-mini",hint:"xAIのAPIキーを使います。"},
+    model:"grok-4.3",hint:"xAIのAPIキーを使います。モデルは一覧から選ぶだけです。",
+    models:[
+      ["grok-4.3","Grok 4.3（おすすめ・バランス）"],
+      ["grok-4.7","Grok 4.7（最高性能）"],
+      ["grok-4.6","Grok 4.6"],
+      ["grok-4.5","Grok 4.5"],
+      ["grok-4.20-0309-reasoning","Grok 4.20（推論）"],
+      ["grok-4.20-0309-non-reasoning","Grok 4.20（速い）"]
+    ]},
   custom:{name:"その他（OpenAI互換）",kind:"openai",base:"",
-    model:"",hint:"OpenAI互換APIの接続先URLとモデル名を入れてください。"}
+    model:"",hint:"OpenAI互換APIの接続先URLを入れ、モデルIDを手入力してください。",
+    models:[]}
 };
-var aiState={provider:"nvidia",key:"",model:providers.nvidia.model,base:""};
+var aiState={provider:"nvidia",key:"",model:providers.nvidia.model,modelChoice:providers.nvidia.model,base:"",
+  rememberKey:false,keys:{},models:{},modelChoices:{},customModels:{}};
+function cleanAiStringMap(v){
+  var out={};
+  if(v && typeof v==="object"){
+    Object.keys(v).forEach(function(k){
+      if(providers[k] && typeof v[k]==="string") out[k]=v[k];
+    });
+  }
+  return out;
+}
+function isPresetModel(providerKey,modelId){
+  return providers[providerKey].models.some(function(pair){ return pair[0]===modelId; });
+}
+function modelChoiceFor(providerKey){
+  var choice=aiState.modelChoices[providerKey];
+  var saved=aiState.models[providerKey];
+  if(choice===CUSTOM_MODEL) return CUSTOM_MODEL;
+  if(choice && isPresetModel(providerKey,choice)) return choice;
+  if(saved && isPresetModel(providerKey,saved)) return saved;
+  if(typeof saved==="string" && saved) return CUSTOM_MODEL;
+  if(providerKey==="custom") return CUSTOM_MODEL;
+  return providers[providerKey].model;
+}
+function modelValueFor(providerKey){
+  var choice=modelChoiceFor(providerKey);
+  if(choice!==CUSTOM_MODEL) return choice;
+  if(typeof aiState.customModels[providerKey]==="string") return aiState.customModels[providerKey];
+  if(typeof aiState.models[providerKey]==="string" &&
+     !isPresetModel(providerKey,aiState.models[providerKey])) return aiState.models[providerKey];
+  return "";
+}
+function syncCurrentModel(){
+  aiState.modelChoice=modelChoiceFor(aiState.provider);
+  aiState.model=modelValueFor(aiState.provider);
+  aiState.modelChoices[aiState.provider]=aiState.modelChoice;
+  aiState.models[aiState.provider]=aiState.model;
+  if(aiState.modelChoice===CUSTOM_MODEL){
+    aiState.customModels[aiState.provider]=aiState.model;
+  }
+}
+(function restoreAi(){
+  var saved=lsGet(LS_AI);
+  if(!saved) return;
+  if(saved.provider && providers[saved.provider]) aiState.provider=saved.provider;
+  if(typeof saved.base==="string") aiState.base=saved.base;
+  aiState.models=cleanAiStringMap(saved.models);
+  aiState.modelChoices=cleanAiStringMap(saved.modelChoices);
+  aiState.customModels=cleanAiStringMap(saved.customModels);
+  syncCurrentModel();
+  aiState.rememberKey=!!saved.rememberKey;
+  if(aiState.rememberKey && saved.keys && typeof saved.keys==="object"){
+    aiState.keys=saved.keys;
+    aiState.key=aiState.keys[aiState.provider]||"";
+  }
+})();
+var aiPersistTimer=null;
+function persistAi(){
+  clearTimeout(aiPersistTimer);
+  syncCurrentModel();
+  var data={provider:aiState.provider,base:aiState.base,models:aiState.models,
+    modelChoices:aiState.modelChoices,customModels:aiState.customModels,
+    rememberKey:aiState.rememberKey};
+  if(aiState.rememberKey){
+    if(aiState.key) aiState.keys[aiState.provider]=aiState.key;
+    else delete aiState.keys[aiState.provider];
+    data.keys=aiState.keys;
+  }
+  lsSet(LS_AI,data);
+}
+function persistAiSoon(){
+  clearTimeout(aiPersistTimer);
+  aiPersistTimer=setTimeout(persistAi,400);
+}
+function syncRememberToggle(){
+  var t=$("#aiRememberKey");
+  t.classList.toggle("on",aiState.rememberKey);
+  t.setAttribute("aria-pressed",String(aiState.rememberKey));
+}
+function renderModelOptions(){
+  var p=providers[aiState.provider];
+  var sel=$("#aiModelSelect");
+  var customInput=$("#aiModelCustom");
+  syncCurrentModel();
+  sel.innerHTML="";
+  p.models.forEach(function(pair){
+    var opt=document.createElement("option");
+    opt.value=pair[0];
+    opt.textContent=pair[1];
+    opt.title=pair[0];
+    sel.appendChild(opt);
+  });
+  var customOpt=document.createElement("option");
+  customOpt.value=CUSTOM_MODEL;
+  customOpt.textContent="カスタム（手入力）";
+  sel.appendChild(customOpt);
+  sel.value=aiState.modelChoice;
+  var isCustom=aiState.modelChoice===CUSTOM_MODEL;
+  customInput.hidden=!isCustom;
+  $("#aiModelCustomNote").hidden=!isCustom;
+  customInput.value=isCustom?aiState.model:(aiState.customModels[aiState.provider]||"");
+  $("#aiModelHint").textContent=p.hint+
+    (p.models.length?" 一覧にないモデルは「カスタム（手入力）」を選んでください。":"");
+}
+function customBaseError(base){
+  if(!base) return "接続先URLを入れてください。httpsのURLだけ使えます。";
+  var u;
+  try{ u=new URL(base); }catch(e){ return "接続先URLの形が正しくありません。https://… の形で入れてください。"; }
+  if(u.protocol!=="https:") return "接続先URLはhttpsだけ使えます。httpのURLへはAPIキーを送りません。";
+  if(u.username||u.password) return "接続先URLにユーザー名やパスワードは入れないでください。";
+  if(u.search||u.hash) return "接続先URLの「?」や「#」より後ろは消してください。";
+  return "";
+}
+function syncBaseWarning(){
+  var el=$("#aiBaseWarning"); if(!el) return;
+  var base=aiState.base;
+  if(!base){
+    el.textContent="キーは、ここに入れたURLへ送られます。httpsのURLだけ使えます。";
+    el.classList.remove("bad"); return;
+  }
+  var err=customBaseError(base);
+  if(err){ el.textContent=err; el.classList.add("bad"); return; }
+  var host="";
+  try{ host=new URL(base).host; }catch(e){}
+  el.textContent="APIキーは "+host+" へ送られます。このURLで合っているか確かめてください。";
+  el.classList.remove("bad");
+}
 function initAiConfig(){
   var sel=$("#aiProvider");
   sel.innerHTML=Object.keys(providers).map(function(k){
     return '<option value="'+k+'">'+providers[k].name+'</option>'; }).join("");
   sel.value=aiState.provider;
-  $("#aiModel").value=aiState.model;
-  $("#aiModelHint").textContent=providers[aiState.provider].hint;
+  renderModelOptions();
+  $("#aiBase").value=aiState.base;
+  $("#aiBaseRow").hidden=aiState.provider!=="custom";
+  syncBaseWarning();
+  $("#aiKey").value=aiState.key;
+  syncRememberToggle();
   sel.addEventListener("change",function(){
+    if(aiState.key) aiState.keys[aiState.provider]=aiState.key;
+    syncCurrentModel();
     aiState.provider=sel.value;
-    var p=providers[sel.value];
-    aiState.model=p.model; $("#aiModel").value=p.model;
-    $("#aiModelHint").textContent=p.hint;
+    syncCurrentModel();
+    renderModelOptions();
+    aiState.key=aiState.keys[sel.value]||""; $("#aiKey").value=aiState.key;
     $("#aiBaseRow").hidden=sel.value!=="custom";
+    syncBaseWarning();
     $("#aiTestResult").textContent="キーを入れたら、つながるか確かめられます。";
+    persistAi();
   });
-  $("#aiModel").addEventListener("input",function(e){ aiState.model=e.target.value.trim(); });
-  $("#aiKey").addEventListener("input",function(e){ aiState.key=e.target.value.trim(); });
-  $("#aiBase").addEventListener("input",function(e){ aiState.base=e.target.value.trim().replace(/\/+$/,""); });
+  $("#aiModelSelect").addEventListener("change",function(e){
+    aiState.modelChoices[aiState.provider]=e.target.value;
+    if(e.target.value===CUSTOM_MODEL){
+      aiState.models[aiState.provider]=aiState.customModels[aiState.provider]||"";
+    }else{
+      aiState.models[aiState.provider]=e.target.value;
+    }
+    syncCurrentModel();
+    renderModelOptions();
+    $("#aiTestResult").textContent="キーを入れたら、つながるか確かめられます。";
+    persistAi();
+    if(aiState.modelChoice===CUSTOM_MODEL) $("#aiModelCustom").focus();
+  });
+  $("#aiModelCustom").addEventListener("input",function(e){
+    aiState.model=e.target.value.trim();
+    aiState.modelChoice=CUSTOM_MODEL;
+    aiState.modelChoices[aiState.provider]=CUSTOM_MODEL;
+    aiState.models[aiState.provider]=aiState.model;
+    aiState.customModels[aiState.provider]=aiState.model;
+    persistAi();
+  });
+  $("#aiKey").addEventListener("input",function(e){
+    aiState.key=e.target.value.trim();
+    if(aiState.rememberKey) persistAiSoon();
+  });
+  $("#aiBase").addEventListener("input",function(e){
+    aiState.base=e.target.value.trim().replace(/\/+$/,"");
+    syncBaseWarning();
+    persistAiSoon();
+  });
+  $("#aiRememberKey").addEventListener("click",function(){
+    aiState.rememberKey=!aiState.rememberKey;
+    syncRememberToggle();
+    if(aiState.rememberKey){
+      persistAi();
+      toast(aiState.key
+        ? "APIキーをこの端末に保存しました"
+        : "キーを入れると、この端末に保存されます");
+    }else{
+      aiState.keys={};
+      persistAi();
+      toast("保存したAPIキーを消しました。今のキーはタブを閉じると消えます");
+    }
+  });
   $("#aiTest").addEventListener("click",function(){
     var out=$("#aiTestResult");
     if(!requireKey()) return;
@@ -1704,7 +2345,7 @@ function initAiConfig(){
 }
 function requireKey(){
   if(aiState.key) return true;
-  toast("先にAPIキーを入れてください");
+  toast(settings.childMode?"先に大人の人と一緒にAPIキーを入れてね":"先にAPIキーを入れてください");
   nav("ai");
   setTimeout(function(){ $("#aiKey").focus(); },350);
   return false;
@@ -1716,17 +2357,22 @@ function aiErrorMessage(status,bodyText){
     detail=(j.error&&(j.error.message||j.error))||j.message||"";
     if(typeof detail!=="string") detail=JSON.stringify(detail);
   }catch(e){ detail=String(bodyText||"").slice(0,180); }
-  if(status===401||status===403) return "APIキーが受け付けられませんでした。キーの貼り付け間違いや、利用権限を確認してください。"+(detail?"（"+detail+"）":"");
-  if(status===404) return "モデルが見つかりませんでした。モデル名を確認してください。"+(detail?"（"+detail+"）":"");
-  if(status===429) return "利用上限に達しています。しばらく待つか、契約プランを確認してください。";
-  return "APIエラー（"+status+"）"+(detail?"："+detail:"");
+  if(status===401||status===403) return "APIキーが合っていないようです。大人の人と一緒に、キーを確かめてください。"+(detail?"（"+detail+"）":"");
+  if(status===404) return "モデルが見つかりませんでした。別のモデルを選んで試してください。"+(detail?"（"+detail+"）":"");
+  if(status===429) return "いま混んでいます。少し待って、もう一度試してください。";
+  return "AIにつながりませんでした（"+status+"）。少し待って、もう一度試してください。"+(detail?"（"+detail+"）":"");
 }
 function aiChat(messages,opts){
   opts=opts||{};
   var p=providers[aiState.provider];
-  var model=aiState.model||p.model;
-  if(!model) return Promise.reject(new Error("モデル名を入れてください。"));
+  var model=aiState.model;
+  if(!model) return Promise.reject(new Error("モデルを選んでください。カスタムの場合はモデルIDを入力してください。"));
   var base=aiState.provider==="custom"?aiState.base:p.base;
+  if(aiState.provider==="custom"){
+    var baseErr=customBaseError(base);
+    if(baseErr) return Promise.reject(new Error(baseErr));
+    base=base.replace(/\/+$/,"");
+  }
   if(!base) return Promise.reject(new Error("接続先URLを入れてください。"));
   var url,init;
   if(p.kind==="anthropic"){
@@ -1746,10 +2392,12 @@ function aiChat(messages,opts){
       if(m.role==="system") sys+=m.content+"\n";
       else contents.push({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]});
     });
-    url=base+"/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(aiState.key);
+    url=base+"/models/"+encodeURIComponent(model)+":generateContent";
     var payload={contents:contents,generationConfig:{maxOutputTokens:opts.maxTokens||2048,temperature:0.7}};
     if(sys) payload.systemInstruction={parts:[{text:sys}]};
-    init={method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)};
+    /* APIキーはURLに付けず、ヘッダーで送る */
+    init={method:"POST",headers:{"content-type":"application/json","x-goog-api-key":aiState.key},
+      body:JSON.stringify(payload)};
   }else{
     url=base+"/chat/completions";
     init={method:"POST",headers:{
@@ -1771,12 +2419,12 @@ function aiChat(messages,opts){
         var ch=(j.choices||[])[0];
         out=ch&&ch.message?ch.message.content||"":"";
       }
-      if(!out) throw new Error("AIから空の応答が返りました。モデルを変えて試してください。");
+      if(!out) throw new Error("AIから返事が来ませんでした。別のモデルを選んで試してください。");
       return out.trim();
     });
   }).catch(function(err){
     if(err instanceof TypeError){
-      throw new Error("通信できませんでした。ネットワーク、またはこのAPIがブラウザからの直接接続（CORS）を許可していない可能性があります。別のサービスやモデルで試してください。");
+      throw new Error("AIにつながりませんでした。インターネットにつながっているか確かめてください。つながっている場合は、別のサービスやモデルで試してください。");
     }
     throw err;
   });
@@ -1870,12 +2518,18 @@ $("#selModern").addEventListener("click",function(){ selectionAi("modern"); });
 var chatHistory=[];
 var suggestions=["雨の日に読む、少し切ない短編がほしい","漱石を読んだ次に、何がおすすめ？",
   "15分で読める、考えさせられる作品","笑える古典を教えて","恋愛小説の名作を3つ"];
-function initChat(){
-  $("#aiSuggest").innerHTML=suggestions.map(function(s){
+var childSuggestions=["短いどうわが読みたい","わらえるお話を教えて","動物が出てくるお話がいい",
+  "ぼうけんのお話が読みたい"];
+function buildAiSuggest(){
+  var list=settings.childMode?childSuggestions:suggestions;
+  $("#aiSuggest").innerHTML=list.map(function(s){
     return '<button class="chip">'+esc(s)+'</button>'; }).join("");
   $$("#aiSuggest .chip").forEach(function(b){
     b.addEventListener("click",function(){ sendChat(b.textContent); });
   });
+}
+function initChat(){
+  buildAiSuggest();
   addMsg("ai","こんにちは。読みたい気分、好きな作家、読める時間などを教えてください。青空文庫の中から合う作品を選んで、理由もお伝えします。\nまず上の設定で、あなたのAPIキーを入れてください。");
   $("#chatSend").addEventListener("click",function(){
     var v=$("#chatText").value.trim(); if(!v) return;
@@ -1899,7 +2553,7 @@ function addMsg(role,text,picks){
     html+='<div class="pick-row">'+picks.map(function(p){
       var w=byId[p.id]; if(!w) return "";
       return '<button class="pick" data-work="'+w.id+'">'+miniHTML(w)+
-        '<span><span class="pt">'+esc(w.title)+'</span> <span style="color:var(--sub);font-size:12px">'+esc(w.author)+'</span>'+
+        '<span><span class="pt">'+esc(w.title)+'</span> <span style="color:var(--sub);font-size:13.5px">'+esc(w.author)+'</span>'+
         '<span class="pr" style="display:block">'+esc(p.reason||"")+'</span></span></button>';
     }).join("")+"</div>";
   }
