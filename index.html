@@ -876,6 +876,272 @@ a.btn{text-decoration:none}
   .sec-head .sub{flex-basis:100%;order:3}
 }
 .cover.v3 .cov-disc{right:-18%;bottom:8%;opacity:.16}
+
+/* ============================================================
+   批判再確認の修正 + 細部の動き
+   1画面目に主役と「読む」／表紙と右側の二重解消／気分の緩急／
+   検索案内を切らない／読書の案内は本文を隠さない
+   ============================================================ */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- 1) 導入部を縮め、主役の本と「読む」を1画面目へ ---- */
+.topbar-in{height:54px}
+.hero-in{padding-top:18px;padding-bottom:16px;gap:28px}
+.hero h1{font-size:clamp(38px,7.5vw,60px);line-height:1.05}
+.hero-lead{font-size:14.5px;line-height:1.75;margin-top:9px;max-width:38em}
+.hero-search{margin-top:15px;max-width:620px}
+.hero-search input{height:52px;padding:0 96px 0 18px}
+.hero-search input::placeholder{font-size:14.5px;color:var(--sub);opacity:1}
+.hero-search .go{height:44px;padding:0 20px}
+.hero-chips{margin-top:6px;gap:0 16px}
+.chip{min-height:40px;padding:7px 2px;font-size:13.5px}
+.hero-stats{gap:30px;margin-top:12px;padding-top:11px}
+.hero-stats .n{font-size:20px}
+.hero-stats .l{font-size:11px;margin-top:3px}
+.hero-vert{font-size:12.5px;padding-right:14px}
+@media(max-width:640px){
+  .hero-in{padding-top:14px;padding-bottom:13px}
+  .hero h1{font-size:40px}
+  .hero-lead{font-size:14px}
+  .hero-chips .chip:nth-child(n+6){display:none}
+  .hero-stats{grid-template-columns:1.25fr 1fr 1fr;gap:14px}
+  .hero-stats .n{font-size:18px}
+}
+/* 背の低い画面では候補と数字を畳んででも主役を入れる */
+@media(max-width:640px) and (max-height:720px){
+  .hero-chips,.hero-stats{display:none}
+  .hero-lead{display:none}
+  .hero-search{margin-top:12px}
+}
+section.blk{padding:30px 0 6px}
+#continueBlk{padding-top:14px;padding-bottom:0}
+#featuredBlk{padding-top:16px}
+.featured{grid-template-columns:196px 1fr;gap:38px;padding:2px 0 8px}
+.featured .f-cover{padding:0;text-align:left}
+.featured .f-intro{display:block;font-size:clamp(17px,2.4vw,21px);line-height:1.95;
+  color:var(--ink);margin:0;max-width:30em}
+.featured .f-label{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.featured .f-label::after{content:"";height:1px;flex:0 0 44px;background:var(--sky);
+  transform-origin:left;animation:ruleGrow var(--dur) var(--ease) both}
+@keyframes ruleGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.featured .f-meta{margin-top:16px}
+.featured .f-actions{margin-top:20px}
+.featured .f-actions .btn{min-width:132px;min-height:50px}
+@media(max-width:640px){
+  .featured{grid-template-columns:134px 1fr;gap:20px}
+  .featured .f-intro{font-size:15.5px;line-height:1.85;
+    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .featured .f-label{margin-bottom:9px}
+  .featured .f-meta{margin-top:10px;font-size:12.5px}
+  .featured .f-actions{margin-top:13px;gap:8px}
+  .featured .f-actions .btn{min-width:0;flex:1;padding:11px 10px}
+}
+/* 続きから読む: 最上部の細い帯。押すとそのまま本文へ */
+.continue-strip{display:flex;align-items:center;gap:15px;width:100%;text-align:left;
+  padding:11px 14px 11px 11px;border:1px solid var(--line);background:var(--surface);
+  border-radius:3px;min-height:44px;position:relative;overflow:hidden;
+  transition:border-color var(--dur) var(--ease),transform calc(var(--dur)*.45) var(--ease)}
+.continue-strip:hover{border-color:var(--sky)}
+.continue-strip:hover .cs-go{transform:translateX(4px);color:var(--sky-deep)}
+.continue-strip:active{transform:translateY(1px) scale(.997)}
+.continue-strip .mini{width:38px;height:53px;flex:none;display:grid;place-items:center;border-radius:2px 4px 4px 2px;background:var(--cov,#2c4a6b);color:var(--cov-paper,#e9e2d2);font-family:var(--display);font-weight:900;font-size:17px;position:relative;overflow:hidden}
+.cs-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cs-label{font-size:11.5px;font-weight:900;letter-spacing:.3em;color:var(--sky)}
+.cs-title{font-family:var(--serif);font-weight:800;font-size:17px;line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-bar{display:block;height:2px;background:var(--surface2);margin-top:6px;max-width:300px}
+.cs-bar i{display:block;height:100%;background:var(--sky)}
+.cs-pct{font-variant-numeric:tabular-nums;font-weight:900;font-size:14px;color:var(--sub)}
+.cs-go{font-size:19px;color:var(--sub);transition:transform var(--dur) var(--ease),color var(--dur)}
+@media(max-width:640px){.cs-title{font-size:16px}.continue-strip{gap:12px;padding:9px 12px 9px 9px}}
+
+/* ---- 2) 装丁らしい表紙 ---- */
+.cover{box-shadow:inset 7px 0 0 rgba(0,0,0,.20),inset 8px 0 0 rgba(255,255,255,.13),
+  3px 6px 14px rgba(43,36,24,.24)}
+.cover .cov-frame{position:absolute;inset:4.6%;border:1px solid color-mix(in srgb,currentColor 34%,transparent);
+  pointer-events:none}
+.cover .cov-spine{position:absolute;left:0;top:0;bottom:0;width:6.5%;
+  background:rgba(0,0,0,.16);box-shadow:inset -1px 0 0 rgba(255,255,255,.16)}
+.cover .cov-grain{position:absolute;inset:0;pointer-events:none;opacity:.55;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncA type='linear' slope='0.16'/></feComponentTransfer></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+.cover .cov-sheen{position:absolute;top:-25%;bottom:-25%;left:0;width:34%;pointer-events:none;
+  background:rgba(255,255,255,.13);transform:translateX(-260%) skewX(-14deg);
+  transition:transform calc(var(--dur)*1.6) var(--ease)}
+.book-card:hover .cov-sheen,.f-cover:hover .cov-sheen,.detail-cover:hover .cov-sheen{
+  transform:translateX(430%) skewX(-14deg)}
+.cover .cov-seal{position:absolute;left:13%;bottom:19%;width:12.5%;aspect-ratio:1;
+  background:var(--seal);color:#f3efe6;display:grid;place-items:center;
+  font-family:var(--display);font-weight:900;font-size:8px;font-size:5.6cqw;line-height:1;
+  border-radius:1px;opacity:.92}
+.cover .cov-title{text-shadow:0 1px 0 rgba(0,0,0,.10);letter-spacing:.1em;max-height:78%}
+.cover .cov-author{letter-spacing:.16em}
+.cover.v1 .cov-seal,.cover.v3 .cov-seal,.cover.v4 .cov-seal,.cover.v7 .cov-seal{display:none}
+.cover.v1 .cov-frame{inset:19% 4.6% 4.6%}
+.cover.v3 .cov-frame{inset:4.6% 4.6% 4.6% 19%}
+.cover.v3 .cov-spine{display:none}
+.cover.v4{background:var(--cov-paper,#e9e2d2);color:var(--cov,#2c4a6b)}
+.cover.v4 .cov-disc{width:74%;aspect-ratio:1;left:-30%;top:26%}
+.cover.v4 .cov-frame{inset:6.5%;border-color:color-mix(in srgb,currentColor 45%,transparent);
+  box-shadow:inset 0 0 0 3px var(--cov-paper,#e9e2d2),inset 0 0 0 4px color-mix(in srgb,currentColor 28%,transparent)}
+.cover.v5 .cov-band{left:0;right:0;bottom:0;height:21%;background:var(--cov-paper,#e9e2d2)}
+.cover.v5 .cov-author{color:var(--cov,#2c4a6b);bottom:7.5%}
+.cover.v5 .cov-seal{bottom:26%}
+.cover.v5 .cov-frame{inset:4.6% 4.6% 25%}
+.cover.v6 .cov-title{right:auto;left:50%;transform:translateX(-50%);top:13%}
+.cover.v6 .cov-num{left:50%;transform:translateX(-50%);top:6.5%}
+.cover.v6 .cov-author{left:0;right:0;max-width:none;text-align:center;bottom:8%}
+.cover.v6 .cov-seal{left:auto;right:13%;bottom:8%}
+.cover.v6 .cov-disc{display:none}
+.cover.v7{background:var(--cov-paper,#e9e2d2);color:var(--cov,#2c4a6b)}
+.cover.v7 .cov-band{left:0;top:0;bottom:0;width:9%}
+.cover.v7 .cov-spine{left:12.5%;width:1px;background:color-mix(in srgb,var(--cov,#2c4a6b) 55%,transparent);box-shadow:none}
+.cover.v7 .cov-disc{width:30%;aspect-ratio:1;right:-11%;top:9%;background:var(--cov,#2c4a6b);
+  border:0;opacity:.14}
+.cover.v7 .cov-num{left:19%}
+.cover.v7 .cov-author{left:19%}
+.cover.v7 .cov-frame{inset:4.6% 4.6% 4.6% 16%}
+.row .mini,.continue-strip .mini,.pick .mini{box-shadow:inset 4px 0 0 rgba(0,0,0,.20),
+  inset 0 0 0 1px rgba(255,255,255,.14),1px 2px 5px rgba(43,36,24,.22)}
+.row .mini.v1,.row .mini.v3,.row .mini.v4,.row .mini.v7,
+.continue-strip .mini.v1,.continue-strip .mini.v3,.continue-strip .mini.v4,.continue-strip .mini.v7,
+.pick .mini.v1,.pick .mini.v3,.pick .mini.v4,.pick .mini.v7{
+  background:var(--cov-paper,#e9e2d2);color:var(--cov,#2c4a6b)}
+.book-card{gap:11px}
+.book-card .bmeta{align-items:center}
+.book-card:hover .cover{transform:translateY(-5px) rotate(-.35deg);
+  box-shadow:inset 7px 0 0 rgba(0,0,0,.20),inset 8px 0 0 rgba(255,255,255,.13),
+    5px 14px 24px rgba(43,36,24,.28)}
+
+/* ---- 3) 気分: 均等グリッドをやめ、明朝の大小で緩急を ---- */
+.mood-grid{grid-template-columns:repeat(12,1fr);gap:0 26px}
+.mood{grid-column:span 3;position:relative;overflow:hidden;
+  padding:20px 6px 22px;transition:background-color var(--dur) var(--ease),
+  padding-left var(--dur) var(--ease)}
+.mood:nth-child(1){grid-column:span 5}
+.mood:nth-child(2){grid-column:span 4}
+.mood:nth-child(3){grid-column:span 3}
+.mood:nth-child(4){grid-column:span 3}
+.mood:nth-child(5){grid-column:span 4}
+.mood:nth-child(6){grid-column:span 5}
+.mood:nth-child(7){grid-column:span 7}
+.mood:nth-child(8){grid-column:span 5}
+.mood .mnum{display:block;font-size:11px;font-weight:900;letter-spacing:.24em;
+  color:var(--mc,var(--sky));font-variant-numeric:tabular-nums;margin-bottom:9px}
+.mood .mline{background:var(--mc,var(--ink))!important;opacity:.85;width:22px;height:2px;
+  margin-bottom:12px;transition:width var(--dur) var(--ease)}
+.mood .mt{font-family:var(--display);font-weight:900;font-size:22px;letter-spacing:.05em;line-height:1.3}
+.mood:nth-child(1) .mt{font-size:31px}
+.mood:nth-child(6) .mt{font-size:28px}
+.mood:nth-child(7) .mt{font-size:26px}
+.mood .md{margin-top:7px}
+.mood::after{content:"→" / "";position:absolute;right:8px;bottom:16px;font-size:18px;
+  color:var(--mc,var(--sky));opacity:0;transform:translateX(-7px);
+  transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.mood:hover{background:color-mix(in srgb,var(--mc,var(--sky)) 7%,transparent);padding-left:14px}
+.mood:hover .mt{color:var(--ink)}
+.mood:hover .mline{width:46px}
+.mood:hover::after{opacity:1;transform:none}
+@media(max-width:720px){
+  .mood-grid{grid-template-columns:repeat(6,1fr);gap:0 18px}
+  .mood{padding:16px 4px 18px}
+  .mood:nth-child(1){grid-column:span 6}
+  .mood:nth-child(2),.mood:nth-child(3),.mood:nth-child(4),.mood:nth-child(5){grid-column:span 3}
+  .mood:nth-child(6){grid-column:span 6}
+  .mood:nth-child(7),.mood:nth-child(8){grid-column:span 3}
+  .mood .mt{font-size:19px}
+  .mood:nth-child(1) .mt{font-size:27px}
+  .mood:nth-child(6) .mt{font-size:24px}
+  .mood:nth-child(7) .mt{font-size:19px}
+}
+
+/* ---- 4) 検索の案内文を切らない ---- */
+.searchbar input{padding-left:46px}
+.searchbar input::placeholder{font-size:15px;color:var(--sub);opacity:1}
+.page-lead{line-height:1.8}
+
+/* ---- 5) 読書画面: 案内は本文の上の帯、題字は控えめに ---- */
+.reader-hint{flex:none;display:flex;align-items:center;gap:14px;
+  padding:7px 16px;font-size:13px;color:var(--r-sub);
+  background:color-mix(in srgb,var(--sky) 9%,var(--r-bg));
+  border-bottom:1px solid color-mix(in srgb,var(--r-ink) 10%,transparent);
+  opacity:0;transform:translateY(-6px);
+  transition:opacity calc(var(--dur)*.7) var(--ease),transform calc(var(--dur)*.7) var(--ease)}
+.reader-hint.on{opacity:1;transform:none}
+.reader-hint span{flex:1;min-width:0}
+.reader-hint button{min-height:40px;padding:6px 12px;font-weight:900;font-size:13px;
+  color:var(--r-ink);border:1px solid color-mix(in srgb,var(--r-ink) 20%,transparent);border-radius:2px}
+.reader-top .rt-title .t{font-size:14px}
+.reader-text{padding-top:38px}
+.reader-text .book-head{margin-bottom:2.3em}
+.reader-text .book-head .bh-t{font-size:1.5em;letter-spacing:.15em;line-height:1.45}
+.reader-text .book-head .bh-a{margin-top:.75em;font-size:.88em;letter-spacing:.24em}
+.reader-text .book-head .bh-line{width:38px;margin-top:1.25em}
+.reader.vertical .book-head{margin:0 0 0 2.3em}
+body.reader-open .toast{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+
+/* ---- 細部の動き ---- */
+@keyframes viewIn{from{opacity:0;transform:translateY(12px);filter:blur(3px)}
+  to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes viewInBig{from{opacity:0;transform:translateY(20px);filter:blur(4px)}
+  to{opacity:1;transform:none;filter:blur(0)}}
+.hero h1,.hero-lead,.hero-search,.hero-chips,.hero-stats{
+  animation:riseIn var(--dur) var(--ease) both}
+.hero-lead{animation-delay:calc(var(--dur)*.12)}
+.hero-search{animation-delay:calc(var(--dur)*.22)}
+.hero-chips{animation-delay:calc(var(--dur)*.32)}
+.hero-stats{animation-delay:calc(var(--dur)*.42)}
+.featured .f-cover{animation:coverIn calc(var(--dur)*1.25) var(--ease) both}
+@keyframes coverIn{from{opacity:0;transform:translateY(20px) rotateY(-9deg)}
+  to{opacity:1;transform:none}}
+.featured .f-side>*{animation:riseIn var(--dur) var(--ease) both}
+.featured .f-side>*:nth-child(2){animation-delay:calc(var(--dur)*.1)}
+.featured .f-side>*:nth-child(3){animation-delay:calc(var(--dur)*.2)}
+.featured .f-side>*:nth-child(4){animation-delay:calc(var(--dur)*.3)}
+.featured .f-side>*:nth-child(5){animation-delay:calc(var(--dur)*.4)}
+.rows .row{animation:cardIn var(--dur) var(--ease) both;animation-delay:calc(var(--i,0)*45ms)}
+.row .rt{transition:color var(--dur) var(--ease)}
+.row .chev{transition:transform var(--dur) var(--ease),color var(--dur)}
+.row:hover .chev{transform:translateX(4px);color:var(--sky-deep)}
+.row:hover .mini{transform:translateY(-2px)}
+.mood{animation:cardIn var(--dur) var(--ease) both;animation-delay:calc(var(--i,0)*55ms)}
+.btn,.mood,.page-btn,.goju button,.cat-grid .cat{position:relative;overflow:hidden}
+.ink-ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.16;
+  pointer-events:none;transform:scale(0);animation:inkRipple .68s var(--ease) forwards}
+@keyframes inkRipple{to{transform:scale(1);opacity:0}}
+.chip{position:relative}
+.chip::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:var(--sky);transform:scaleX(0);transform-origin:left;
+  transition:transform var(--dur) var(--ease)}
+.chip:hover::after,.chip.on::after{transform:scaleX(1)}
+.topnav button{position:relative}
+.topnav button.on{box-shadow:none}
+.topnav button::after{content:"";position:absolute;left:16px;right:16px;bottom:5px;height:2px;
+  background:var(--sky);transform:scaleX(0);transform-origin:left;
+  transition:transform var(--dur) var(--ease)}
+.topnav button:hover::after,.topnav button.on::after{transform:scaleX(1)}
+.bottomnav button.on::before{animation:navMark var(--dur) var(--ease) both}
+@keyframes navMark{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.cat-grid .cat{transition:background-color var(--dur) var(--ease),padding-left var(--dur) var(--ease)}
+.cat-grid .cat:hover{padding-left:10px;background:var(--surface)}
+.goju button{transition:transform calc(var(--dur)*.6) var(--ease),border-color var(--dur),
+  color var(--dur),background-color var(--dur),box-shadow var(--dur)}
+.goju button:hover{transform:translateY(-2px);box-shadow:var(--shadow-s)}
+.ai-act:hover,.lab-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-s)}
+.panel-dark{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncA type='linear' slope='0.05'/></feComponentTransfer></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+.sec-head{box-shadow:0 3px 0 -2px color-mix(in srgb,var(--ink) 32%,transparent)}
+.send-btn{transition:transform calc(var(--dur)*.5) var(--ease),background-color var(--dur)}
+.send-btn:hover{transform:translateY(-2px)}
+html[data-motion="0"] .hero h1,html[data-motion="0"] .hero-lead,
+html[data-motion="0"] .hero-search,html[data-motion="0"] .hero-chips,
+html[data-motion="0"] .hero-stats,html[data-motion="0"] .featured .f-cover,
+html[data-motion="0"] .featured .f-side>*,html[data-motion="0"] .rows .row,
+html[data-motion="0"] .mood,html[data-motion="0"] .featured .f-label::after,
+html[data-motion="0"] .bottomnav button.on::before{animation:none!important}
+html[data-motion="0"] .cover .cov-sheen{display:none}
+@media (prefers-reduced-motion:reduce){
+  .cover .cov-sheen{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -914,7 +1180,7 @@ a.btn{text-decoration:none}
         <h1 data-child-html="<ruby>青空<rt>あおぞら</rt></ruby><ruby>文庫<rt>ぶんこ</rt></ruby>"><span class="ao">青空</span>文庫</h1>
         <p class="hero-lead" data-child-text="よみたい本を、きぶんや名前からさがせます。短いお話もたくさんあります。">著作権の切れた名作を、スマホで気持ちよく。作品名・作者名・読みがな、気分や分類から探せます。</p>
         <form class="hero-search" id="heroSearch">
-          <input id="heroSearchInput" type="search" placeholder="作品名・作者名・読みがなで探す" autocomplete="off" aria-label="作品名・作者名・読みがな（ひらがなでも可）で探す">
+          <input id="heroSearchInput" type="search" placeholder="作品名・作者名で探す" autocomplete="off" aria-label="作品名・作者名・読みがな（ひらがなでも可）で探す">
           <button class="go" type="submit" data-child-text="さがす">探す</button>
         </form>
         <div class="hero-chips" id="heroChips"></div>
@@ -929,14 +1195,12 @@ a.btn{text-decoration:none}
   </div>
 
   <div class="wrap">
-    <section class="blk" id="featuredBlk" hidden>
-      <div id="featured"></div>
+    <section class="blk" id="continueBlk" hidden aria-label="続きから読む">
+      <div id="continueRows"></div>
     </section>
 
-    <section class="blk" id="continueBlk" hidden>
-      <div class="sec-head"><h2 data-child-text="つづきから読む">続きから読む</h2><span class="sub" data-child-text="とちゅうまで読んだ本">読みかけの作品</span>
-        <button class="more" data-nav="library" data-child-text="ほんだなを見る">本棚を見る</button></div>
-      <div class="rows" id="continueRows"></div>
+    <section class="blk" id="featuredBlk" hidden>
+      <div id="featured"></div>
     </section>
 
     <section class="blk">
@@ -993,7 +1257,7 @@ a.btn{text-decoration:none}
     <div class="searchbar">
       <div class="field">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-        <input id="searchInput" type="search" placeholder="作品名・作者名・読みがなで探す" autocomplete="off" aria-label="作品名・作者名・読みがな（ひらがなでも可）で検索">
+        <input id="searchInput" type="search" placeholder="作品名・作者名で探す" autocomplete="off" aria-label="作品名・作者名・読みがな（ひらがなでも可）で検索">
       </div>
     </div>
     <div class="filters">
@@ -1041,7 +1305,7 @@ a.btn{text-decoration:none}
       <h4>読書の相棒</h4>
       <p class="note" style="margin:0 0 12px">読了・読みかけ（途中で止めた作品）・お気に入り・感想メモから好みを読み取り、次の一冊と、読む順番の計画を出します。記録はこの端末内だけにあり、相談のときに選んだAIへ送られます。</p>
       <div class="lab-form" style="margin-top:0">
-        <input type="text" id="companionMood" placeholder="いまの気分や感想（任意）例：短くて余韻のあるもの" aria-label="いまの気分や感想">
+        <input type="text" id="companionMood" placeholder="いまの気分や感想（任意）" aria-label="いまの気分や感想">
         <button class="btn btn-sky" id="companionBtn">次の一冊と計画を出す</button>
       </div>
       <div class="lab-body" id="companionOut"></div>
@@ -1074,7 +1338,7 @@ a.btn{text-decoration:none}
         <div class="model-control">
           <button class="btn btn-ghost" id="aiFetchModels" type="button">モデル一覧を取得</button>
           <select id="aiModelSelect" aria-label="モデルを選択"></select>
-          <input type="text" id="aiModelCustom" placeholder="モデルIDを入力（例：my-model-name）" autocomplete="off" aria-label="カスタムモデルID" hidden>
+          <input type="text" id="aiModelCustom" placeholder="モデルIDを入力" autocomplete="off" aria-label="カスタムモデルID" hidden>
           <div class="custom-note" id="aiModelCustomNote" hidden>一覧にないモデルを使う場合だけ、提供元のモデルIDをそのまま入力してください。</div>
         </div>
       </div>
@@ -1202,6 +1466,10 @@ a.btn{text-decoration:none}
     </button>
   </div>
   <div class="read-progress"><i id="readProgressBar"></i></div>
+  <div class="reader-hint" id="readerHint" hidden>
+    <span>文字を選ぶと、AIに聞けます。</span>
+    <button id="readerHintClose" aria-label="案内を閉じる">閉じる</button>
+  </div>
   <div class="reader-body" id="readerBody">
     <div class="reader-loading" id="readerLoading">
       <div class="rl-t" id="readerLoadingTitle">本文を取り寄せています</div>
@@ -1695,20 +1963,24 @@ function fmtMin(m){
 }
 function coverHTML(w,cls){
   var col=coverColor(w);
-  var variant=coverHash(w)%4;
+  var h=coverHash(w);
+  var variant=h%8;
   var len=w.title.length;
   var titleCls=len>20?"cov-title xlong":(len>11?"cov-title long":"cov-title");
-  /* 文庫本の活字表紙: 縦の題名・著者・目録番号。帯/円/枠は作品ごとに決まる */
+  /* 装丁: 背の陰・紙の目・二重罫・落款・帯と円。組み合わせは作品ごとに決まる */
   return '<div class="cover v'+variant+' '+(cls||"")+'" aria-hidden="true" '+
     'style="--cov:'+col[0]+';--cov-paper:'+col[1]+'">'+
     '<span class="cov-band"></span><span class="cov-disc"></span>'+
+    '<span class="cov-frame"></span><span class="cov-spine"></span>'+
+    '<span class="cov-grain"></span><span class="cov-sheen"></span>'+
     '<span class="cov-num">No.'+w.id+'</span>'+
     '<span class="'+titleCls+'">'+esc(w.title)+'</span>'+
+    '<span class="cov-seal">青</span>'+
     '<span class="cov-author">'+esc(w.author)+'</span></div>';
 }
 function miniHTML(w){
   var col=coverColor(w);
-  var variant=coverHash(w)%4;
+  var variant=coverHash(w)%8;
   return '<div class="mini v'+variant+'" aria-hidden="true" '+
     'style="--cov:'+col[0]+';--cov-paper:'+col[1]+'">'+esc(w.title.charAt(0))+'</div>';
 }
@@ -1718,7 +1990,7 @@ function rowHTML(w,extra,opts){
   var prog = (h && h.ratio>0.01 && h.ratio<0.995)
     ? '<div class="progress-line"><i style="width:'+Math.round(h.ratio*100)+'%"></i></div>' : "";
   var c=curated[w.id];
-  return '<button class="row" data-work="'+w.id+'" aria-label="'+esc(w.title)+' '+esc(w.author)+'">'+miniHTML(w)+
+  return '<button class="row" data-work="'+w.id+'" style="--i:'+((opts.i||0)%10)+'" aria-label="'+esc(w.title)+' '+esc(w.author)+'">'+miniHTML(w)+
     '<span style="min-width:0"><span class="rt">'+esc(w.title)+'</span>'+
     (w.subtitle?' <span class="row-subtitle">'+esc(w.subtitle)+'</span>':"")+
     '<span class="ra" style="display:block">'+esc(w.author)+(extra?"　"+esc(extra):"")+'</span>'+
@@ -1730,17 +2002,16 @@ function rowHTML(w,extra,opts){
 function rowsHTML(list,extraFn,dupTitles){
   var counts={};
   list.forEach(function(w){ var k=normKana(w.title); counts[k]=(counts[k]||0)+1; });
-  return list.map(function(w){
+  return list.map(function(w,i){
     var dup=dupTitles?!!dupTitles[normKana(w.title)]:counts[normKana(w.title)]>1;
-    return rowHTML(w,extraFn?extraFn(w):"",{dup:dup});
+    return rowHTML(w,extraFn?extraFn(w):"",{dup:dup,i:i});
   }).join("");
 }
 function cardHTML(w,i){
   var c=curated[w.id];
   return '<button class="book-card" data-work="'+w.id+'" aria-label="'+esc(w.title)+' '+esc(w.author)+'" style="--i:'+(i%8)+'">'+coverHTML(w)+
-    '<span><span class="bt">'+esc(w.title)+'</span><span class="ba" style="display:block">'+esc(w.author)+'</span>'+easyBadgeHTML(w)+'</span>'+
     '<span class="bmeta"><span class="tag sky">'+esc(catLabel(w.ndc))+'</span>'+
-    (c&&c.m?'<span class="tag">'+fmtMin(c.m)+'</span>':"")+'</span></button>';
+    (c&&c.m?'<span class="tag">'+fmtMin(c.m)+'</span>':"")+easyBadgeHTML(w)+'</span></button>';
 }
 
 /* ================= motion =================
@@ -1823,6 +2094,55 @@ function showSeal(text){
   sealTimer=setTimeout(function(){ el.classList.remove("on"); },motionMs()?2100:1400);
 }
 
+function countUp(el,target,unit){
+  if(!el) return;
+  var ms=motionMs();
+  if(!ms){ el.innerHTML=target.toLocaleString()+"<small>"+unit+"</small>"; return; }
+  var t0=null, dur=Math.round(ms*1.7);
+  function step(ts){
+    if(!t0) t0=ts;
+    var k=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-k,3);
+    el.innerHTML=Math.round(target*e).toLocaleString()+"<small>"+unit+"</small>";
+    if(k<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+/* 表紙の傾き: 指・マウスに追随する小さな立体感（hoverできる端末だけ） */
+(function initCoverTilt(){
+  if(!window.matchMedia || !window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  var current=null;
+  document.addEventListener("pointermove",function(e){
+    if(!motionMs()) return;
+    var host=e.target.closest ? e.target.closest(".book-card,.f-cover,.detail-cover") : null;
+    var cover=host ? coverElOf(host) : null;
+    if(current && current!==cover){ current.style.transform=""; current=null; }
+    if(!cover) return;
+    current=cover;
+    var r=cover.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    cover.style.transform="perspective(720px) translateY(-5px) rotateY("+(x*7).toFixed(2)+
+      "deg) rotateX("+(-y*6).toFixed(2)+"deg)";
+  },{passive:true});
+  document.addEventListener("pointerleave",function(){
+    if(current){ current.style.transform=""; current=null; }
+  },true);
+})();
+/* 押下の墨のにじみ */
+document.addEventListener("pointerdown",function(e){
+  if(!motionMs() || !e.target.closest) return;
+  var btn=e.target.closest(".btn,.mood,.page-btn,.goju button,.cat-grid .cat");
+  if(!btn) return;
+  var r=btn.getBoundingClientRect();
+  var d=Math.max(r.width,r.height)*2.1;
+  var rip=document.createElement("span");
+  rip.className="ink-ripple";
+  rip.style.width=rip.style.height=d+"px";
+  rip.style.left=(e.clientX-r.left-d/2)+"px";
+  rip.style.top=(e.clientY-r.top-d/2)+"px";
+  btn.appendChild(rip);
+  setTimeout(function(){ if(rip.parentNode) rip.parentNode.removeChild(rip); },720);
+},{passive:true});
+
 /* ================= navigation ================= */
 function nav(view){
   currentView=view;
@@ -1840,6 +2160,12 @@ document.addEventListener("click",function(e){
   if(navBtn){ nav(navBtn.dataset.nav); return; }
   var moodBtn=e.target.closest("[data-mood]");
   if(moodBtn){ openMood(moodBtn.dataset.mood); return; }
+  var contBtn=e.target.closest("[data-continue-read]");
+  if(contBtn){
+    var cw=byId[parseInt(contBtn.dataset.continueRead,10)];
+    if(cw) openReader(cw,null,contBtn);
+    return;
+  }
   var readBtn=e.target.closest("[data-feature-read]");
   if(readBtn){
     var fw=byId[parseInt(readBtn.dataset.featureRead,10)];
@@ -1909,8 +2235,8 @@ function loadCatalog(){
     }
     works.forEach(function(w){ byId[w.id]=w; });
     var authors={}; works.forEach(function(w){ authors[w.author]=1; });
-    $("#statWorks").innerHTML=works.length.toLocaleString()+"<small>作品</small>";
-    $("#statAuthors").innerHTML=Object.keys(authors).length.toLocaleString()+"<small>人</small>";
+    countUp($("#statWorks"),works.length,"作品");
+    countUp($("#statAuthors"),Object.keys(authors).length,"人");
     $("#searchLead").textContent=settings.childMode
       ? "本の名前や、書いた人の名前でさがせます。ひらがなでも大丈夫です。"
       : "作品名・作者名・読みがなで、全"+works.length.toLocaleString()+"作品から探せます。";
@@ -1960,10 +2286,12 @@ function buildHome(){
   var moodList=settings.childMode
     ? moods.filter(function(m){return m.id!=="dark"&&m.id!=="love"})
     : moods;
-  $("#moodGrid").innerHTML=moodList.map(function(m){
+  $("#moodGrid").innerHTML=moodList.map(function(m,i){
     var t=settings.childMode&&childMoodText[m.id]?childMoodText[m.id][0]:m.t;
     var d=settings.childMode&&childMoodText[m.id]?childMoodText[m.id][1]:m.d;
-    return '<button class="mood" data-mood="'+m.id+'"><span class="mline" style="background:'+m.c+';display:block"></span>'+
+    return '<button class="mood" data-mood="'+m.id+'" style="--mc:'+m.c+';--i:'+i+'">'+
+      '<span class="mnum">'+("0"+(i+1)).slice(-2)+'</span>'+
+      '<span class="mline" style="display:block"></span>'+
       '<span class="mt">'+t+'</span><span class="md" style="display:block">'+d+'</span></button>';
   }).join("");
   renderShelf();
@@ -2014,16 +2342,15 @@ function renderFeatured(){
   var reading=(h&&h.ratio>0.005&&h.ratio<0.995);
   $("#featured").innerHTML=
     '<div class="featured">'+
-    '<button class="f-cover" data-work="'+w.id+'" aria-label="'+esc(w.title)+'の詳細">'+coverHTML(w)+'</button>'+
-    '<div><p class="f-label">'+(settings.childMode?"きょうの一冊":"今日の一冊")+'</p>'+
-    '<h2>'+esc(w.title)+'</h2>'+
-    '<div class="f-author">'+esc(w.author)+'</div>'+
+    '<button class="f-cover" data-work="'+w.id+'" aria-label="'+esc(w.title)+' '+esc(w.author)+'の詳細">'+coverHTML(w)+'</button>'+
+    '<div class="f-side"><p class="f-label">'+(settings.childMode?"きょうの一冊":"今日の一冊")+'</p>'+
+    '<h2 class="sr-only">'+esc(w.title)+' '+esc(w.author)+'</h2>'+
     (c.d?'<p class="f-intro">'+esc(c.d)+'</p>':"")+
     '<div class="f-meta"><span>'+esc(catLabel(w.ndc))+'</span>'+
     (c.m?'<span>読了目安 '+fmtMin(c.m)+'</span>':"")+
     (reading?'<span>'+Math.round(h.ratio*100)+'%まで読んだ</span>':"")+'</div>'+
     '<div class="f-actions">'+
-    '<button class="btn btn-ink" data-feature-read="'+w.id+'">'+(reading?"続きから読む":"読む")+'</button>'+
+    '<button class="btn btn-ink" data-feature-read="'+w.id+'" aria-label="'+esc(w.title)+'を'+(reading?"続きから読む":"読む")+'">'+(reading?"続きから読む":"読む")+'</button>'+
     '<button class="btn btn-ghost" data-work="'+w.id+'">詳細</button>'+
     '</div></div></div>';
   blk.hidden=false;
@@ -2050,8 +2377,15 @@ function renderContinue(){
     .filter(function(id){ var h=library.history[id]; return byId[id]&&h.ratio>0.005&&h.ratio<0.995; })
     .sort(function(a,b){return library.history[b].at-library.history[a].at});
   $("#continueBlk").hidden = ids.length===0;
-  $("#continueRows").innerHTML=rowsHTML(ids.slice(0,4).map(function(id){return byId[id]}),
-    function(w){ return Math.round(library.history[w.id].ratio*100)+"%まで読んだ"; });
+  if(!ids.length){ $("#continueRows").innerHTML=""; return; }
+  var w=byId[ids[0]], pct=Math.round(library.history[w.id].ratio*100);
+  $("#continueRows").innerHTML=
+    '<button class="continue-strip" data-continue-read="'+w.id+'" '+
+    'aria-label="'+esc(w.title)+'を続きから読む">'+miniHTML(w)+
+    '<span class="cs-main"><span class="cs-label">'+(settings.childMode?"つづきから読む":"続きから読む")+'</span>'+
+    '<span class="cs-title">'+esc(w.title)+'</span>'+
+    '<span class="cs-bar"><i style="width:'+pct+'%"></i></span></span>'+
+    '<span class="cs-pct">'+pct+'%</span><span class="cs-go" aria-hidden="true">→</span></button>';
 }
 
 /* ================= search ================= */
@@ -2503,6 +2837,7 @@ function openReader(w,paraIdx,sourceEl){
   readerWork=w; currentWork=w;
   var reader=$("#reader");
   reader.classList.add("on");
+  document.body.classList.add("reader-open");
   if(sourceEl) flyCoverToReader(sourceEl);
   document.body.style.overflow="hidden";
   $("#readerTitle").textContent=w.title;
@@ -2538,7 +2873,7 @@ function openReader(w,paraIdx,sourceEl){
       updateProgress();
     });
     if(typeof prepareTts==="function") prepareTts(w,data);
-toast("本文を開きました。文字を選ぶとAIに解説してもらえます");
+showReaderHint();
   }).catch(function(err){
     if(readerWork!==w) return;
     var kind=err&&err.kind?err.kind:"network";
@@ -2566,9 +2901,30 @@ toast("本文を開きました。文字を選ぶとAIに解説してもらえ�
     console.error(err);
   });
 }
+var readerHintTimer=null;
+function showReaderHint(){
+  var el=$("#readerHint");
+  if(!el) return;
+  el.hidden=false;
+  el.classList.remove("on");
+  void el.offsetWidth;
+  el.classList.add("on");
+  clearTimeout(readerHintTimer);
+  readerHintTimer=setTimeout(hideReaderHint,4600);
+}
+function hideReaderHint(){
+  var el=$("#readerHint");
+  if(!el) return;
+  el.classList.remove("on");
+  clearTimeout(readerHintTimer);
+  setTimeout(function(){ el.hidden=true; },motionMs()?320:0);
+}
+$("#readerHintClose").addEventListener("click",hideReaderHint);
 function closeReader(){
   if(typeof stopTts==="function") stopTts();
   saveProgress(true);
+  hideReaderHint();
+  document.body.classList.remove("reader-open");
   $("#reader").classList.remove("on");
   document.body.style.overflow="";
   hideSelPop();
@@ -2868,9 +3224,9 @@ function applyChildMode(){
   });
   var guide=$("#childAiGuide"); if(guide) guide.hidden=!child;
   var heroInput=$("#heroSearchInput");
-  if(heroInput) heroInput.placeholder=child?"本の名前・書いた人・よみがな":"作品名・作者名・読みがなで探す";
+  if(heroInput) heroInput.placeholder=child?"本の名前・書いた人":"作品名・作者名で探す";
   var searchInput=$("#searchInput");
-  if(searchInput) searchInput.placeholder=child?"本の名前・書いた人・よみがな":"作品名・作者名・読みがなで探す";
+  if(searchInput) searchInput.placeholder=child?"本の名前・書いた人":"作品名・作者名で探す";
   var chatText=$("#chatText");
   if(chatText) chatText.placeholder=child?"例：短いどうわが読みたい":"例：切ない短編がほしい";
   var sortSel=$("#filterSort");
