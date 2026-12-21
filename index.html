@@ -367,6 +367,8 @@ html[data-theme="dark"] .err-box{background:#2a1715;border-color:#4a2622;color:#
   font-weight:900;color:var(--sky-deep);border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--surface)}
 details[open]>.ai-settings-summary::after{content:"閉じる"}
 .ai-settings-summary .sub{color:var(--sub);font-size:13.5px;font-family:var(--sans);font-weight:700;letter-spacing:0}
+.ai-settings-summary>span:first-child{flex:none;white-space:nowrap}
+.ai-settings-summary .sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ai-sec-head{display:flex;align-items:baseline;gap:14px;margin:26px 0 14px}
 .ai-sec-head h3{font-family:var(--serif);font-size:19px;font-weight:800;letter-spacing:.06em;margin:0}
 .ai-sec-head .sub{color:var(--sub);font-size:13.5px}
@@ -540,6 +542,31 @@ html[data-motion="0"] .typing i,html[data-motion="0"] .skel{animation:none!impor
   .cloud,.hero-sky::after,.typing i,.skel{animation:none!important}
   html{scroll-behavior:auto}
 }
+
+/* AI lab */
+.lab-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+@media(max-width:520px){.lab-grid{grid-template-columns:1fr}}
+.lab-btn{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:15px;text-align:left;transition:all var(--dur);min-height:44px}
+.lab-btn:hover{border-color:var(--sky);transform:translateY(-2px)}
+.lab-btn .at{font-weight:900;font-size:15px}
+.lab-btn .ad{display:block;color:var(--sub);font-size:13.5px;margin-top:3px;line-height:1.55}
+.lab-body{margin-top:16px}
+.lab-body:empty{display:none}
+.lab-chat{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;padding:4px 2px}
+.lab-form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.lab-form textarea,.lab-form input[type="text"]{flex:1;min-width:200px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px;font-size:16px;outline:none;resize:vertical}
+.lab-form textarea:focus,.lab-form input[type="text"]:focus{border-color:var(--sky)}
+.branch-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:680px){.branch-cols{grid-template-columns:1fr}}
+.branch-col{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-width:0}
+.branch-col h5{margin:0 0 10px;font-size:13px;font-weight:900;letter-spacing:.1em;color:var(--sky-deep)}
+.branch-col .bt2{font-family:var(--serif);font-size:15px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
+.scene-img{width:100%;border-radius:14px;display:block;margin-top:12px;border:1px solid var(--line)}
+.prompt-box{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px;font-size:13.5px;line-height:1.7;min-height:96px;resize:vertical}
+.guide-box{background:var(--sky-soft);border-radius:14px;padding:16px;font-size:14.5px;line-height:1.8}
+.guide-box .btn{margin-top:10px}
+.plan-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.imp-note{font-size:13.5px;color:var(--sub);line-height:1.7}
 </style>
 </head>
 <body>
@@ -615,7 +642,7 @@ html[data-motion="0"] .typing i,html[data-motion="0"] .skel{animation:none!impor
       <div class="panel-dark">
         <div class="big-vert" aria-hidden="true">相談して、見つける。</div>
         <h3 data-child-text="何を読もうか、AIに聞いてみよう。">何を読めばいいか、<br>AIと相談して決める。</h3>
-        <p data-child-text="「短いお話が読みたい」「わらえる本がいい」と伝えると、合う本を選んでくれます。設定は大人の人と一緒にしてください。">「泣ける短編が読みたい」「漱石の次に読むなら？」——気分や好みを伝えると、青空文庫の中から合う作品を選んで理由まで教えてくれます。自分のAPIキーを入れて使います。</p>
+        <p data-child-text="「短いお話が読みたい」「わらえる本がいい」と伝えると、合う本を選んでくれます。設定は大人の人と一緒にしてください。">「泣ける短編が読みたい」「漱石の次に読むなら？」——気分や好みを伝えると、青空文庫の中から合う作品を選んで理由まで教えてくれます。作品ページからは作者との対話・物語の分岐・場面の絵・時代の案内も使えます。自分のAPIキーを入れて使います。</p>
         <button class="btn btn-light" data-nav="ai" data-child-text="AIにそうだんする">AIに相談する</button>
         <button class="btn" id="heroRandom" style="border:1px solid rgba(140,150,165,.5);color:inherit;margin-left:8px" data-child-text="おまかせで選ぶ">運に任せる</button>
       </div>
@@ -697,6 +724,16 @@ html[data-motion="0"] .typing i,html[data-motion="0"] .skel{animation:none!impor
     </div>
     <div class="chat" id="chatBox" style="margin-top:14px"></div>
 
+
+    <section class="panel-box" id="companionBox" style="margin-top:22px">
+      <h4>読書の相棒</h4>
+      <p class="note" style="margin:0 0 12px">読了・読みかけ（途中で止めた作品）・お気に入り・感想メモから好みを読み取り、次の一冊と、読む順番の計画を出します。記録はこの端末内だけにあり、相談のときに選んだAIへ送られます。</p>
+      <div class="lab-form" style="margin-top:0">
+        <input type="text" id="companionMood" placeholder="いまの気分や感想（任意）例：短くて余韻のあるもの" aria-label="いまの気分や感想">
+        <button class="btn btn-sky" id="companionBtn">次の一冊と計画を出す</button>
+      </div>
+      <div class="lab-body" id="companionOut"></div>
+    </section>
     <details id="aiSettingsDetails" style="margin-top:22px">
       <summary class="ai-settings-summary"><span data-child-text="AIの設定">AI設定</span><span class="sub" id="aiSettingsSummary">サービス・APIキー・モデル</span></summary>
     <div class="set-group" id="aiConfigBox" style="margin-top:12px">
@@ -757,6 +794,11 @@ html[data-motion="0"] .typing i,html[data-motion="0"] .skel{animation:none!impor
       <div class="sec-head"><h2 data-child-text="読み終わった本">読んだ作品</h2></div>
       <div class="rows" id="libDone"></div>
       <div class="empty" id="libDoneEmpty" hidden><div class="et">まだ記録がありません</div>最後まで読むと、ここに並びます。</div>
+    </section>
+    <section class="blk">
+      <div class="sec-head"><h2>感想メモ</h2><span class="sub">読書の相棒が好みを読む材料になります</span></div>
+      <div class="rows" id="libImpressions"></div>
+      <div class="empty" id="libImpressionsEmpty" hidden><div class="et">まだ感想メモはありません</div>作品ページの「感想メモ」から書けます。</div>
     </section>
     <section class="blk">
       <div class="sec-head"><h2>記録の保存と読み込み</h2></div>
@@ -865,6 +907,9 @@ html[data-motion="0"] .typing i,html[data-motion="0"] .skel{animation:none!impor
 </label>
 <span class="tts-field">自然モード
 <button class="toggle" id="ttsNatural" aria-label="自然モード（AIが感情や間を付ける）" aria-pressed="false"></button>
+</span>
+<span class="tts-field">配役
+<button class="toggle" id="ttsCast" aria-label="配役（AIが登場人物ごとに声を変える）" aria-pressed="false"></button>
 </span>
 </div>
 <div class="tts-row">
@@ -997,10 +1042,10 @@ function coverColor(w){
 var settings = {
   theme:"auto", paper:"white", direction:"vertical", font:"mincho",
   fontSize:18, lineHeight:2.0, width:640, ruby:true, paging:true, motion:2,
-  childMode:false, ttsRate:1, ttsPitch:1, ttsVoice:"", ttsNatural:false
+  childMode:false, ttsRate:1, ttsPitch:1, ttsVoice:"", ttsNatural:false, ttsCast:false
 };
 if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) settings.motion = 0;
-var library = { history:{}, favorites:{}, done:{} }; /* id -> {p,ratio,at} / id->at */
+var library = { history:{}, favorites:{}, done:{}, impressions:{} }; /* id -> {p,ratio,at} / id->at */
 /* 端末内保存（localStorage）。設定・読書記録は自動保存。APIキーは利用者が選んだ場合のみ別キーへ。 */
 var LS_STATE="aozora-reader:v1", LS_AI="aozora-reader:ai:v1";
 function lsGet(k){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
@@ -1023,7 +1068,7 @@ function persistSoon(){
     });
   }
   if(saved.library && typeof saved.library==="object"){
-    ["history","favorites","done"].forEach(function(k){
+    ["history","favorites","done","impressions"].forEach(function(k){
       if(saved.library[k] && typeof saved.library[k]==="object") library[k]=saved.library[k];
     });
   }
@@ -1512,6 +1557,22 @@ function openDetail(id){
       aiAct("quiz","読解クイズ","内容を確かめる3問")+
     '</div>'+
     '<div class="panel-box" id="aiActBox" hidden><h4 id="aiActTitle"></h4><div class="ai-out" id="aiActOut"></div></div>'+
+    '<div class="panel-box" id="labBox"><h4>もっと深く読むAI</h4>'+
+      '<p class="note" style="margin:0">読んでいる場所に合わせて使えます。AIが未設定のときは、設定の案内が出ます。</p>'+
+      '<div class="lab-grid">'+
+        '<button class="lab-btn" data-lab="author"><span class="at">'+esc(w.author)+'と話す</span><span class="ad">作者になりきったAIと会話。知らないことは知らないと言います</span></button>'+
+        '<button class="lab-btn" data-lab="branch"><span class="at">物語の分岐</span><span class="ad">「もし別の選択をしたら」の続きを書き、原文と並べて読めます</span></button>'+
+        '<button class="lab-btn" data-lab="scene"><span class="at">場面の絵</span><span class="ad">読んでいる場面を絵にします。対応サービスでは画像を表示</span></button>'+
+        '<button class="lab-btn" data-lab="era"><span class="at">時代の案内人</span><span class="ad">当時の物価・風習・言葉を、いまの場面に合わせて短く解説</span></button>'+
+        '<button class="lab-btn" data-lab="companion"><span class="at">読書の相棒</span><span class="ad">読了・中断・感想から好みを学び、次の一冊と読む計画を出します</span></button>'+
+        '<button class="lab-btn" data-lab="cast"><span class="at">音読の配役</span><span class="ad">会話文ごとに登場人物を推定し、声の高さ・速度を変えて読み分けます</span></button>'+
+      '</div>'+
+      '<div class="lab-body" id="labBody"></div>'+
+    '</div>'+
+    '<div class="panel-box"><h4>感想メモ</h4>'+
+      '<textarea id="dImpression" class="prompt-box" placeholder="読んだ感想、途中で止めた理由、好きな場面など。読書の相棒が好みを読む材料になります" aria-label="感想メモ">'+esc((library.impressions&&library.impressions[id])||"")+'</textarea>'+
+      '<div style="margin-top:10px"><button class="btn btn-ghost" id="dImpressionSave">感想メモを保存</button></div>'+
+    '</div>'+
     (sameAuthor.length?'<div style="margin-top:26px"><div class="sec-head" style="margin-bottom:6px"><h2 style="font-size:18px">'+esc(w.author)+'の他の作品</h2></div>'+
       '<div class="rows">'+rowsHTML(sameAuthor)+'</div></div>':"")+
     '<p class="note" style="margin-top:22px">底本・入力者などの情報は本文の末尾と、<a href="'+cardUrl+'" target="_blank" rel="noopener">'+(w.person?"青空文庫の図書カード":"青空文庫公式")+'</a>で確認できます。</p>'+
@@ -1532,6 +1593,16 @@ function openDetail(id){
   $("#dSummary").addEventListener("click",function(){ runSummary(w); });
   $$("#detailIn .ai-act").forEach(function(b){
     b.addEventListener("click",function(){ runAiAction(w,b.dataset.act,b); });
+  });
+  $$("#detailIn .lab-btn").forEach(function(b){
+    b.addEventListener("click",function(){ openLab(w,b.dataset.lab); });
+  });
+  $("#dImpressionSave").addEventListener("click",function(){
+    var v=$("#dImpression").value.trim();
+    if(!library.impressions) library.impressions={};
+    if(v) library.impressions[id]=v; else delete library.impressions[id];
+    persistState();
+    toast(v?"感想メモを保存しました":"感想メモを消しました");
   });
 }
 function aiAct(id,t,d){
@@ -2069,6 +2140,11 @@ function renderLibrary(){
     .sort(function(a,b){return library.done[b]-library.done[a]});
   $("#libDone").innerHTML=rowsHTML(done.map(function(id){return byId[id]}),function(){return "読了"});
   $("#libDoneEmpty").hidden=done.length>0;
+  var imps=Object.keys(library.impressions||{}).map(Number)
+    .filter(function(id){return byId[id]&&String(library.impressions[id]||"").trim()});
+  $("#libImpressions").innerHTML=rowsHTML(imps.map(function(id){return byId[id]}),
+    function(w){ var t=String(library.impressions[w.id]); return t.length>40?t.slice(0,40)+"…":t; });
+  $("#libImpressionsEmpty").hidden=imps.length>0;
 }
 $("#exportBtn").addEventListener("click",function(){
   var data={app:"aozora-reader",version:1,exportedAt:new Date().toISOString(),
@@ -2087,8 +2163,8 @@ $("#importFile").addEventListener("change",function(e){
   file.text().then(function(t){
     var data=JSON.parse(t);
     if(data.library){
-      library={history:{},favorites:{},done:{}};
-      ["history","favorites","done"].forEach(function(k){
+      library={history:{},favorites:{},done:{},impressions:{}};
+      ["history","favorites","done","impressions"].forEach(function(k){
         if(data.library[k] && typeof data.library[k]==="object") library[k]=data.library[k];
       });
     }
@@ -2112,7 +2188,7 @@ $("#clearRecordBtn").addEventListener("click",function(){
   }
   clearTimeout(clearTimer); clearArmed=false;
   btn.textContent="この端末の読書記録を消す";
-  library={history:{},favorites:{},done:{}};
+  library={history:{},favorites:{},done:{},impressions:{}};
   persistState(); renderLibrary(); renderContinue();
   toast("この端末の読書記録を消しました");
 });
@@ -3100,11 +3176,17 @@ return out.filter(function(x){ return /[^\s。、！？!?]/.test(x);});
 }
 function buildTtsChunks(w,data){
 var chunks=[];
-chunks.push({para:0,text:spokenText(w.title)+"。"+spokenText(w.author)+"。"});
+chunks.push({para:0,text:spokenText(w.title)+"。"+spokenText(w.author)+"。",dialogue:false});
 data.paras.forEach(function(line,i){
-var t=spokenText(line);
+/* 「」『』の中は会話文として印を付け、配役で読み分ける */
+var segs=String(line).split(/(「[^」]*」|『[^』]*』)/);
+segs.forEach(function(seg){
+if(!seg) return;
+var dialogue=/^[「『]/.test(seg);
+var t=spokenText(seg);
 if(!t) return;
-splitSentences(t).forEach(function(sent){ chunks.push({para:i,text:sent});});
+splitSentences(t).forEach(function(sent){ chunks.push({para:i,text:sent,dialogue:dialogue});});
+});
 });
 return chunks;
 }
@@ -3177,6 +3259,11 @@ $("#ttsStop").disabled=!tts.playing&&!tts.paused;
 var nat=$("#ttsNatural");
 nat.classList.toggle("on",!!settings.ttsNatural);
 nat.setAttribute("aria-pressed",String(!!settings.ttsNatural));
+var castBtn=$("#ttsCast");
+if(castBtn){
+castBtn.classList.toggle("on",!!settings.ttsCast);
+castBtn.setAttribute("aria-pressed",String(!!settings.ttsCast));
+}
 }
 function syncTtsControls(){
 $("#ttsRate").value=settings.ttsRate;
@@ -3199,11 +3286,11 @@ function prepareTts(w,data){
 stopTts();
 tts.workId=w.id;
 tts.chunks=buildTtsChunks(w,data);
-tts.idx=0; tts.plan={}; tts.planPending={}; tts.naturalFailed=false;
+tts.idx=0; tts.plan={}; tts.planPending={}; tts.castVoices={}; tts.naturalFailed=false;
 refreshVoices();
 syncTtsControls();
 if(ttsSupported())
-ttsStatus("音読できます（全"+tts.chunks.length+"文）。いま開いている場所から読みます。自然モードはAI設定があるときだけ、感情や間を付けます。");
+ttsStatus("音読できます（全"+tts.chunks.length+"文）。いま開いている場所から読みます。自然モードと配役はAI設定があるときだけ、感情・間・人物ごとの声を付けます。");
 else
 ttsStatus("このブラウザでは音読を使えません。");
 }
@@ -3233,11 +3320,12 @@ batch.push(i);
 if(!batch.length) return Promise.resolve(true);
 batch.forEach(function(i){ tts.planPending[i]=true;});
 var workId=tts.workId;
-var lines=batch.map(function(i,n){ return (n+1)+". "+tts.chunks[i].text;}).join("\n");
-var prompt="次は文学作品の音読用テキストです。場面と内容を解析し、各文の読み方を決めてください。\n"+
+var lines=batch.map(function(i,n){ return (n+1)+". "+(tts.chunks[i].dialogue?"[会話] ":"[地の文] ")+tts.chunks[i].text;}).join("\n");
+var workLabel=readerWork?("作品「"+readerWork.title+"」（"+readerWork.author+"）"):"文学作品";
+var prompt="次は"+workLabel+"の音読用テキストです。場面と内容を解析し、各文の読み方と配役を決めてください。\n"+
 "返答はJSON配列だけにしてください。各要素は "+
-'{"i":文番号,"emotion":"感情を一語","pauseAfterMs":文の後の間(0〜1200),"rateMul":速度倍率(0.7〜1.3),"pitchMul":声の高さ倍率(0.85〜1.15),"emphasis":強調するかtrue/false} '+
-"の形で、全ての文について返してください。会話は人物らしく、地の文は落ち着いて、緊張する場面は速く低く、静かな場面は遅く間を長くしてください。\n\n"+lines;
+'{"i":文番号,"speaker":"話者（[会話]は登場人物名、分からなければ不明。[地の文]は地の文）","emotion":"感情を一語","pauseAfterMs":文の後の間(0〜1200),"rateMul":速度倍率(0.7〜1.3),"pitchMul":声の高さ倍率(0.85〜1.15),"castPitchMul":人物の声の高さ(0.72〜1.35、同じ人物は毎回同じ値)","castRateMul":人物の速度(0.85〜1.15、同じ人物は毎回同じ値)","emphasis":強調するかtrue/false} '+
+"の形で、全ての文について返してください。会話は前後の地の文から話者を推定し、人物ごとに声の高さ・速度を変えてください（子ども・女性は高め、老人・威厳のある人物は低め遅めなど）。地の文は落ち着いて、緊張する場面は速く低く、静かな場面は遅く間を長くしてください。\n\n"+lines;
 return aiChat([{role:"system",content:"あなたは朗読の演出家です。指示されたJSONだけを返してください。"},
 {role:"user",content:prompt}],{maxTokens:1400,timeoutMs:30000})
 .then(function(text){
@@ -3251,10 +3339,12 @@ arr.forEach(function(x){ if(x&&(x.i===n+1||x.i===idx)) item=x;});
 if(!item&&arr[n]) item=arr[n];
 item=item||{};
 tts.plan[idx]={
+speaker:String(item.speaker||(tts.chunks[idx].dialogue?"不明":"地の文")),
 emotion:String(item.emotion||""),
 pauseAfterMs:clampNum(item.pauseAfterMs,0,1200,120),
 rateMul:clampNum(item.rateMul,0.7,1.3,1),
 pitchMul:clampNum(item.pitchMul,0.85,1.15,1),
+castPitchMul:item.castPitchMul,castRateMul:item.castRateMul,
 emphasis:!!item.emphasis
 };
 delete tts.planPending[idx];
@@ -3265,13 +3355,13 @@ return true;
 batch.forEach(function(idx){ tts.plan[idx]={pauseAfterMs:120,rateMul:1,pitchMul:1}; delete tts.planPending[idx];});
 if(!tts.naturalFailed){
 tts.naturalFailed=true;
-ttsStatus("自然モードの解析に失敗したため、通常の音読で続けます。（"+err.message+"）");
+ttsStatus("自然モード／配役の解析に失敗したため、通常の音読で続けます。（"+err.message+"）");
 }
 return false;
 });
 }
 function maybePrefetchPlan(){
-if(!naturalEffective()) return;
+if(!planNeeded()) return;
 for(var i=tts.idx;i<Math.min(tts.idx+12,tts.chunks.length);i++){
 if(!tts.plan[i]&&!tts.planPending[i]){ fetchTtsPlan(i); return;}
 }
@@ -3282,9 +3372,12 @@ var chunk=tts.chunks[tts.idx];
 if(!chunk){ finishTts(); return;}
 maybePrefetchPlan();
 highlightPara(chunk.para);
-var plan=naturalEffective()?tts.plan[tts.idx]:null;
-var rateMul=plan?plan.rateMul:1, pitchMul=plan?plan.pitchMul:1;
-if(plan&&plan.emphasis){ rateMul*=0.92; pitchMul*=1.05;}
+var plan=planNeeded()?tts.plan[tts.idx]:null;
+var rateMul=(plan&&naturalEffective())?plan.rateMul:1;
+var pitchMul=(plan&&naturalEffective())?plan.pitchMul:1;
+if(plan&&naturalEffective()&&plan.emphasis){ rateMul*=0.92; pitchMul*=1.05;}
+var castVoice=(plan&&castEffective()&&chunk.dialogue)?castVoiceFor(plan.speaker,plan):null;
+if(castVoice){ pitchMul*=castVoice.pitchMul; rateMul*=castVoice.rateMul; }
 var u=new SpeechSynthesisUtterance(chunk.text);
 var voice=selectedVoice();
 if(voice){ u.voice=voice; u.lang=voice.lang;}else u.lang="ja-JP";
@@ -3292,7 +3385,8 @@ u.rate=clampNum(settings.ttsRate*rateMul,0.5,2.5,1);
 u.pitch=clampNum(settings.ttsPitch*pitchMul,0.5,2,1);
 var gen=tts.gen, idx=tts.idx;
 ttsStatus("音読中（"+(idx+1)+" / "+tts.chunks.length+"文）"+
-(plan&&plan.emotion?"・"+plan.emotion:""));
+(castVoice&&plan.speaker?"・"+plan.speaker:"")+
+(plan&&naturalEffective()&&plan.emotion?"・"+plan.emotion:""));
 u.onend=function(){
 if(gen!==tts.gen||!tts.playing||tts.paused) return;
 var pause=plan?plan.pauseAfterMs:120;
@@ -3359,16 +3453,16 @@ for(var i=0;i<tts.chunks.length;i++){
 if(tts.chunks[i].para>=startPara){ tts.idx=i; break;}
 if(i===tts.chunks.length-1) tts.idx=i;
 }
-if(settings.ttsNatural&&!naturalEffective()){
-settings.ttsNatural=false;
+if((settings.ttsNatural&&!naturalEffective())||(settings.ttsCast&&!castEffective())){
+settings.ttsNatural=false; settings.ttsCast=false;
 persistState();
 syncTtsButtons();
-ttsStatus("AIが未設定のため、通常の音読で読みます。自然モードを使うには、AI相談画面でAPIキーとモデルを設定してください。");
+ttsStatus("AIが未設定のため、通常の音読で読みます。自然モードと配役を使うには、AI相談画面でAPIキーとモデルを設定してください。");
 }
 tts.playing=true; tts.paused=false; tts.gen++;
 syncTtsButtons();
-if(naturalEffective()&&!tts.plan[tts.idx]){
-ttsStatus("自然モード：場面を解析しています…");
+if(planNeeded()&&!tts.plan[tts.idx]){
+ttsStatus((settings.ttsCast?"配役":"自然モード")+"：場面と登場人物を解析しています…");
 var gen=tts.gen;
 fetchTtsPlan(tts.idx).then(function(){
 if(gen===tts.gen&&tts.playing&&!tts.paused) speakCurrent();
@@ -3435,6 +3529,7 @@ $("#ttsPitch").addEventListener("change",restartCurrentSentence);
 $("#ttsNatural").addEventListener("click",function(){
 settings.ttsNatural=!settings.ttsNatural;
 persistState();
+tts.plan={}; tts.planPending={};
 syncTtsButtons();
 if(settings.ttsNatural&&!naturalEffective()){
 ttsStatus("自然モードはAI設定が必要です。AI相談画面でAPIキーとモデルを設定してください。未設定のまま音読すると通常の音読になります。");
@@ -3449,6 +3544,440 @@ if(ttsSupported()&&typeof window.speechSynthesis.addEventListener==="function")
 window.speechSynthesis.addEventListener("voiceschanged",function(){
 if(!$("#ttsBar").hidden) refreshVoices();
 });
+
+
+/* ================= AI lab: 作者対話・分岐・場面の絵・相棒・時代案内 ================= */
+function aiConfigured(){
+syncCurrentModel();
+return!!(aiState.key && aiState.model);
+}
+function showAiGuide(el,featureName){
+el.innerHTML='<div class="guide-box"><b>'+esc(featureName)+'</b>を使うにはAI設定が必要です。'+
+'AI相談画面の「AI設定」で、サービスを選び、APIキーを入れ、実際に使えるモデル一覧からモデルを選んで、接続テストをしてください。'+
+'<br><button class="btn btn-sky lab-guide-btn">AI設定へ行く</button></div>';
+var btn=$(".lab-guide-btn",el);
+if(btn) btn.addEventListener("click",function(){
+closeSheets();
+if($("#reader").classList.contains("on")) closeReader();
+nav("ai");
+var d=$("#aiSettingsDetails"); if(d) d.open=true;
+setTimeout(function(){
+var k=$("#aiKey"); if(k){ k.scrollIntoView({block:"center"}); k.focus();}
+},350);
+});
+el.scrollIntoView({behavior:settings.motion===0?"auto":"smooth",block:"nearest"});
+}
+function labError(el,err){
+el.innerHTML='<span class="err-box" style="display:block">接続できませんでした。\n'+
+esc((err&&err.message)||String(err))+'</span>';
+}
+function copyText(text,btn){
+function done(){ if(btn){ var o=btn.textContent; btn.textContent="コピーしました"; setTimeout(function(){btn.textContent=o;},1800);}}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done,function(){ fallback();});
+}else fallback();
+function fallback(){
+var ta=document.createElement("textarea");
+ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+document.body.appendChild(ta); ta.select();
+try{ document.execCommand("copy"); done();}
+catch(e){ toast("コピーできませんでした。文章を選んでコピーしてください");}
+ta.remove();
+}
+}
+function readingParaFor(w){
+if(readerWork===w && $("#reader").classList.contains("on") &&!$("#readerText").hidden)
+return currentParaIdx();
+var h=library.history[w.id];
+return h&&typeof h.p==="number"?h.p:0;
+}
+function plainParas(data){ return data.paras.map(stripAozora);}
+function excerptAround(data,para,before,after){
+var pp=plainParas(data);
+var from=Math.max(0,para-before), to=Math.min(pp.length,para+after+1);
+return pp.slice(from,to).join("\n").slice(0,7000);
+}
+function originalNext(data,para){
+var pp=plainParas(data), out="", i=para+1;
+while(i<pp.length && out.length<1400){ out+=(out?"\n":"")+pp[i]; i++;}
+return out;
+}
+function readingContext(w){
+return fetchText(w).then(function(data){
+var para=Math.min(readingParaFor(w),Math.max(0,data.paras.length-1));
+var ratio=data.paras.length>1?para/(data.paras.length-1):0;
+return {data:data,para:para,ratio:ratio,
+around:excerptAround(data,para,8,8),
+before:excerptAround(data,para,14,0),
+head:data.plain.slice(0,5000)};
+});
+}
+var labState={workId:null,mode:null,authorHistory:[]};
+function openLab(w,mode){
+var body=$("#labBody"); if(!body) return;
+if(mode==="companion"){
+closeSheets(); nav("ai");
+setTimeout(function(){
+var box=$("#companionBox");
+if(box) box.scrollIntoView({behavior:settings.motion===0?"auto":"smooth",block:"start"});
+runCompanion();
+},300);
+return;
+}
+if(mode==="cast"){
+closeSheets(); openReader(w);
+setTimeout(function(){
+var bar=$("#ttsBar");
+if(bar.hidden) $("#readerTtsBtn").click();
+if(!settings.ttsCast) $("#ttsCast").click();
+else ttsStatus("配役はオンです。「音読する」で、登場人物ごとに声を変えて読みます。");
+},450);
+return;
+}
+if(labState.workId!==w.id){ labState={workId:w.id,mode:mode,authorHistory:[]};}
+labState.mode=mode;
+if(mode==="author") renderAuthorChat(w,body);
+else if(mode==="branch") renderBranch(w,body);
+else if(mode==="scene") renderScene(w,body);
+else if(mode==="era") runEra(w,body);
+body.scrollIntoView({behavior:settings.motion===0?"auto":"smooth",block:"nearest"});
+}
+
+/* ---- 1) 作者と話す ---- */
+function renderAuthorChat(w,body){
+body.innerHTML=
+'<p class="note" style="margin:0 0 10px">'+esc(w.author)+'になりきったAIとの会話です。本人ではなく、作品と確かな記録の範囲で答えます。分からないことは「分からない」と言います。読んだところより先の結末は、聞かれるまで明かしません。</p>'+
+'<div class="lab-chat" id="authorChatLog"></div>'+
+'<div class="suggest" style="margin:10px 0 0">'+
+["この作品を書いたきっかけは？","主人公に一番伝えたかったことは？","この場面で何を考えていましたか？"]
+.map(function(q){return '<button class="chip author-q">'+esc(q)+'</button>';}).join("")+
+'</div>'+
+'<form class="lab-form" id="authorForm">'+
+'<input type="text" id="authorInput" placeholder="'+esc(w.author)+'に聞きたいこと" aria-label="作者への質問">'+
+'<button class="btn btn-sky" type="submit">聞く</button></form>';
+var log=$("#authorChatLog",body);
+function add(role,text){
+var d=document.createElement("div");
+d.className="msg "+(role==="user"?"user":"ai");
+d.innerHTML='<div class="who">'+(role==="user"?"あなた":esc(w.author)+"（AI）")+'</div>'+esc(text);
+log.appendChild(d); log.scrollTop=log.scrollHeight;
+return d;
+}
+if(!labState.authorHistory.length)
+add("ai","こんにちは。「"+w.title+"」について、私に聞きたいことがあればどうぞ。作品の範囲で答えます。分からないことは、正直に分からないと言います。");
+else labState.authorHistory.forEach(function(m){ add(m.role,m.content);});
+if(!aiConfigured()){
+var guide=document.createElement("div"); guide.style.marginTop="14px";
+body.appendChild(guide); showAiGuide(guide,"作者と話す");
+}
+$$(".author-q",body).forEach(function(b){
+b.addEventListener("click",function(){ $("#authorInput",body).value=b.textContent; send();});
+});
+$("#authorForm",body).addEventListener("submit",function(e){ e.preventDefault(); send();});
+var busy=false;
+function send(){
+if(!aiConfigured()){ var g=$(".guide-box",body); if(g) g.scrollIntoView({block:"nearest"}); return; }
+if(busy) return;
+var input=$("#authorInput",body), q=input.value.trim();
+if(!q) return;
+input.value=""; busy=true;
+add("user",q);
+var typing=add("ai",""); typing.innerHTML='<div class="who">'+esc(w.author)+'（AI）</div><span class="typing"><i></i><i></i><i></i></span>';
+readingContext(w).catch(function(){ return null;}).then(function(ctx){
+var system="あなたは作家「"+w.author+"」になりきって読者と話すAIです。本人ではないことを前提に、"+
+"作品「"+w.title+"」と、一般に確かとされる作者の記録の範囲だけで答えてください。"+
+"知らないこと・確かでないことは作らず、「それは分かりません」「記録に残っていません」と正直に言ってください。"+
+"現代の出来事や、作者の死後のことは知らないものとして答えてください。"+
+(ctx?"読者は作品の約"+Math.round(ctx.ratio*100)+"%まで読んでいます。それより先の結末や重要な展開は、読者がはっきり聞くまで明かさないでください。":"")+
+"一人称で、作者らしい語り口で、300字程度で答えてください。Markdown記号は使わないでください。";
+var context=ctx?("\n\n\n"+ctx.around+"\n\n\n"+ctx.head):"";
+var messages=[{role:"system",content:system+context}]
+.concat(labState.authorHistory.slice(-10))
+.concat([{role:"user",content:q}]);
+return aiChat(messages,{maxTokens:1200,temperature:0.8});
+}).then(function(t){
+typing.remove(); add("ai",t);
+labState.authorHistory.push({role:"user",content:q});
+labState.authorHistory.push({role:"assistant",content:t});
+}).catch(function(err){
+typing.remove();
+add("ai","すみません、接続できませんでした。\n"+err.message);
+}).then(function(){ busy=false;});
+}
+}
+
+/* ---- 2) 物語の分岐 ---- */
+function renderBranch(w,body){
+body.innerHTML=
+'<p class="note" style="margin:0 0 10px">いま読んでいる場所から、「もし別の選択をしたら」の続きをAIが書きます。原文は変えず、並べて比べられます。分岐の続きはAIの創作で、原文ではありません。</p>'+
+'<form class="lab-form" id="branchForm" style="margin-top:0">'+
+'<textarea id="branchChoice" rows="2" placeholder="別の選択を書いてください。例：主人公が引き返さず、そのまま進んだら" aria-label="別の選択"></textarea>'+
+'<button class="btn btn-sky" type="submit">分岐を書く</button></form>'+
+'<div id="branchOut"></div>';
+if(!aiConfigured()) showAiGuide($("#branchOut",body),"物語の分岐");
+$("#branchForm",body).addEventListener("submit",function(e){
+e.preventDefault();
+if(!aiConfigured()){ showAiGuide($("#branchOut",body),"物語の分岐"); return; }
+var choice=$("#branchChoice",body).value.trim();
+var out=$("#branchOut",body);
+if(!choice){ toast("別の選択を書いてください"); return;}
+out.innerHTML='<p style="margin-top:14px"><span class="typing"><i></i><i></i><i></i></span> 分岐の続きを書いています…</p>';
+readingContext(w).then(function(ctx){
+var prompt="青空文庫の作品「"+w.title+"」（"+w.author+"）の物語の分岐を書いてください。\n"+
+"読者は次の場面まで読んでいます。ここで登場人物が「"+choice+"」という別の選択をしたら、物語がどう進むかを、"+
+"原文の文体と時代の言葉づかいに寄せて、800〜1200字で書いてください。"+
+"原文の続きをなぞらず、選択が変わったことで生まれる違いが分かる展開にしてください。"+
+"説明や前置きは付けず、物語の文章だけを書いてください。\n\n\n"+ctx.before;
+return aiChat([{role:"system",content:"あなたは文学作品の分岐を書く作家です。原文ではない創作として書いてください。"},
+{role:"user",content:prompt}],{maxTokens:2200,temperature:0.9})
+.then(function(t){ return {ctx:ctx,text:t};});
+}).then(function(r){
+var orig=originalNext(r.ctx.data,r.ctx.para);
+out.innerHTML='<div class="branch-cols">'+
+'<div class="branch-col"><h5>原文の続き</h5><div class="bt2">'+
+esc(orig||"原文はここで終わりです。")+'</div></div>'+
+'<div class="branch-col"><h5>もしもの続き（AIの創作）</h5><div class="bt2">'+esc(r.text)+'</div></div>'+
+'</div><p class="note" style="margin-top:10px">左が原文、右が分岐です。原文は一切変えていません。</p>';
+out.scrollIntoView({behavior:settings.motion===0?"auto":"smooth",block:"nearest"});
+}).catch(function(err){ labError(out,err);});
+});
+}
+
+/* ---- 3) 場面の絵 ---- */
+var imageProviders={openai:"gpt-image-1",xai:"grok-2-image",google:"gemini-2.5-flash-image"};
+function generateSceneImage(prompt){
+var providerKey=aiState.provider;
+var model=imageProviders[providerKey];
+if(!model){
+var e=new Error("いまのサービス（"+providers[providerKey].name+"）は、このページからの画像生成に対応していません。下の指示文をコピーして、画像生成サービスで使ってください。");
+e.unsupported=true; return Promise.reject(e);
+}
+var base;
+try{ base=providerBaseFor(providerKey);}catch(err){ return Promise.reject(err);}
+var url,init;
+if(providerKey==="google"){
+url=base+"/models/"+encodeURIComponent(model)+":generateContent";
+init={method:"POST",headers:{"content-type":"application/json","x-goog-api-key":aiState.key},
+body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
+generationConfig:{responseModalities:["IMAGE","TEXT"]}})};
+}else{
+url=base+"/images/generations";
+var payload={model:model,prompt:prompt,n:1};
+if(providerKey==="openai") payload.size="1024x1024";
+init={method:"POST",headers:{"content-type":"application/json","Authorization":"Bearer "+aiState.key},
+body:JSON.stringify(payload)};
+}
+return fetchWithTimeout(url,init,180000).then(function(r){
+return r.text().then(function(t){
+if(!r.ok) throw aiHttpError(r.status,t,providerKey,model);
+var j; try{ j=JSON.parse(t);}catch(e){ throw new Error("画像の応答を読み取れませんでした。");}
+if(providerKey==="google"){
+var parts=(((j.candidates||[])[0]||{}).content||{}).parts||[];
+for(var i=0;i<parts.length;i++){
+var inline=parts[i].inlineData||parts[i].inline_data;
+if(inline&&inline.data)
+return "data:"+(inline.mimeType||inline.mime_type||"image/png")+";base64,"+inline.data;
+}
+throw new Error("画像が返りませんでした。モデルが画像生成に対応していない可能性があります。下の指示文をコピーして使ってください。");
+}
+var d=(j.data||[])[0]||{};
+if(d.b64_json) return "data:image/png;base64,"+d.b64_json;
+if(d.url) return d.url;
+throw new Error("画像が返りませんでした。下の指示文をコピーして使ってください。");
+});
+}).catch(function(err){
+if(err&&(err.status||err.unsupported)) throw err;
+throw new Error(classifyFetchError(err,providerKey,"画像生成"));
+});
+}
+function renderScene(w,body){
+var supported=!!imageProviders[aiState.provider];
+body.innerHTML=
+'<p class="note" style="margin:0 0 10px">読んでいる場面を、AIが絵の指示文にします。'+
+(supported?"いまのサービス（"+esc(providers[aiState.provider].name)+"）では、そのまま絵も生成します（画像生成の料金がかかります）。":
+"いまのサービス（"+esc(providers[aiState.provider].name)+"）は画像生成に未対応のため、指示文をコピーして使える形で出します。OpenAI・Google Gemini・xAIでは絵まで生成できます。")+'</p>'+
+'<form class="lab-form" id="sceneForm" style="margin-top:0">'+
+'<span class="seg" id="sceneStyle">'+
+'<button type="button" data-v="soft watercolor illustration" class="on">水彩</button>'+
+'<button type="button" data-v="ukiyo-e woodblock print style">浮世絵風</button>'+
+'<button type="button" data-v="cinematic realistic painting">映画風</button></span>'+
+'<button class="btn btn-sky" type="submit">場面の絵を作る</button></form>'+
+'<div id="sceneOut"></div>';
+var style="soft watercolor illustration";
+segWire("#sceneStyle",function(v){ style=v;});
+if(!aiConfigured()) showAiGuide($("#sceneOut",body),"場面の絵");
+$("#sceneForm",body).addEventListener("submit",function(e){
+e.preventDefault();
+if(!aiConfigured()){ showAiGuide($("#sceneOut",body),"場面の絵"); return; }
+var out=$("#sceneOut",body);
+out.innerHTML='<p style="margin-top:14px"><span class="typing"><i></i><i></i><i></i></span> 場面を読んで、絵の指示文を作っています…</p>';
+readingContext(w).then(function(ctx){
+var prompt="次の文学作品の場面を、画像生成AIへの指示文にしてください。\n"+
+"作品：「"+w.title+"」（"+w.author+"）\n画風："+style+"\n"+
+"時代・場所・服装・光・構図を具体的にし、実在の人物の顔は描かせず、絵の中に文字を入れない指示にしてください。"+
+"返答はJSONだけ：{\"prompt\":\"英語の指示文\",\"caption\":\"日本語で場面の短い説明\"}\n\n\n"+ctx.around;
+return aiChat([{role:"system",content:"あなたは挿絵の指示文を作る専門家です。指示されたJSONだけを返してください。"},
+{role:"user",content:prompt}],{maxTokens:900});
+}).then(function(t){
+var promptText=t,caption="";
+var m=t.match(/\{[\s\S]*\}/);
+if(m){ try{ var j=JSON.parse(m[0]); if(j.prompt) promptText=j.prompt; caption=j.caption||"";}catch(e){}}
+out.innerHTML=(caption?'<p class="ai-out" style="margin-top:14px">'+esc(caption)+'</p>':"")+
+'<div id="sceneImgBox"></div>'+
+'<p class="note" style="margin:14px 0 6px">絵の指示文（コピーして他の画像生成サービスでも使えます）</p>'+
+'<textarea class="prompt-box" id="scenePrompt" readonly>'+esc(promptText)+'</textarea>'+
+'<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">'+
+'<button class="btn btn-ghost" id="sceneCopy">指示文をコピー</button></div>';
+$("#sceneCopy",out).addEventListener("click",function(){ copyText(promptText,this);});
+var imgBox=$("#sceneImgBox",out);
+if(!imageProviders[aiState.provider]){
+imgBox.innerHTML='<p class="note" style="margin-top:12px">いまのサービスは画像生成に未対応です。指示文をコピーして使ってください。</p>';
+return null;
+}
+imgBox.innerHTML='<p style="margin-top:14px"><span class="typing"><i></i><i></i><i></i></span> 絵を生成しています…（1分ほどかかることがあります）</p>';
+return generateSceneImage(promptText).then(function(src){
+imgBox.innerHTML='<img class="scene-img" alt="読んでいる場面の絵" src="'+esc(src)+'">'+
+'<div style="margin-top:10px"><a class="btn btn-ghost" download="aozora-scene.png" href="'+esc(src)+'">絵を保存する</a></div>';
+}).catch(function(err){
+imgBox.innerHTML='<span class="err-box" style="display:block;margin-top:12px">絵の生成に失敗しました。指示文は下からコピーできます。\n'+esc(err.message)+'</span>';
+});
+}).catch(function(err){ labError(out,err);});
+});
+}
+
+/* ---- 5) 時代の案内人 ---- */
+function runEra(w,body){
+if(!aiConfigured()){ showAiGuide(body,"時代の案内人"); return;}
+body.innerHTML='<p><span class="typing"><i></i><i></i><i></i></span> 時代の案内をしています…</p>';
+readingContext(w).then(function(ctx){
+var prompt="青空文庫の作品「"+w.title+"」（"+w.author+(w.year?"、"+w.year+"年公開":"")+"）を読んでいる人へ、"+
+"いまの場面に合わせて時代背景を短く解説してください。\n"+
+"・この場面の時代と場所\n・当時の物価やお金の感覚（今の金額への換算は目安として、不確かな場合はその旨を明記）\n"+
+"・場面に出てくる風習・制度・言葉で、今と違うもの\n"+
+"全体で450字程度。確かでないことは断定せず「〜とされています」「目安です」と書いてください。結末には触れないでください。\n\n\n"+ctx.around;
+return aiChat([{role:"system",content:AI_SYSTEM},{role:"user",content:prompt}],{maxTokens:1400});
+}).then(function(t){
+body.innerHTML='<div class="ai-out">'+esc(t)+'</div>'+
+'<p class="note" style="margin-top:10px">物価の換算は目安です。正確な史料確認が必要な場合は、図書カードや専門書で確かめてください。</p>';
+}).catch(function(err){ labError(body,err);});
+}
+
+/* ---- 4) 読書の相棒 ---- */
+function companionProfile(){
+function brief(id,extra){
+var w=byId[id]; if(!w) return "";
+var c=curated[id];
+return "「"+w.title+"」"+w.author+"（"+catLabel(w.ndc)+(c&&c.m?"・約"+c.m+"分":"")+"）"+(extra||"");
+}
+var done=Object.keys(library.done).map(function(id){return brief(id);}).filter(Boolean);
+var stopped=Object.keys(library.history).filter(function(id){
+var h=library.history[id]; return byId[id]&&h.ratio>0.005&&h.ratio<0.995&&!library.done[id];
+}).map(function(id){ return brief(id,"（"+Math.round(library.history[id].ratio*100)+"%で中断）");});
+var favs=Object.keys(library.favorites).map(function(id){return brief(id);}).filter(Boolean);
+var imps=Object.keys(library.impressions||{}).filter(function(id){
+return byId[id]&&String(library.impressions[id]||"").trim();
+}).map(function(id){ return brief(id)+"感想："+String(library.impressions[id]).slice(0,200);});
+return {done:done,stopped:stopped,favs:favs,imps:imps,
+total:done.length+stopped.length+favs.length+imps.length};
+}
+function runCompanion(){
+var out=$("#companionOut"); if(!out) return;
+if(!aiConfigured()){ showAiGuide(out,"読書の相棒"); return;}
+var mood=($("#companionMood")?$("#companionMood").value.trim():"");
+var prof=companionProfile();
+out.innerHTML='<p><span class="typing"><i></i><i></i><i></i></span> 読書記録から好みを読んでいます…</p>';
+var seed=[mood].concat(prof.done,prof.favs,prof.imps).join(" ");
+var cands=candidatesFor(seed).filter(function(w){ return!library.done[w.id];});
+/* 読了・お気に入りと同じ作者・分類を候補に足す */
+var likedAuthors={},likedCats={};
+Object.keys(library.done).concat(Object.keys(library.favorites)).forEach(function(id){
+if(byId[id]){ likedAuthors[byId[id].author]=1; likedCats[catLabel(byId[id].ndc)]=1;}
+});
+works.forEach(function(w){
+if(cands.length>=70||library.done[w.id]) return;
+if((likedAuthors[w.author]||likedCats[catLabel(w.ndc)])&&
+!cands.some(function(x){return x.id===w.id})) cands.push(w);
+});
+var catalogText=cands.slice(0,70).map(function(w){
+var c=curated[w.id];
+return w.id+"｜"+w.title+"｜"+w.author+"｜"+catLabel(w.ndc)+(c&&c.m?"｜約"+c.m+"分":"")+(c&&c.d?"｜"+c.d:"");
+}).join("\n");
+var profileText=
+(prof.done.length?"読了："+prof.done.join("、")+"\n":"")+
+(prof.stopped.length?"中断："+prof.stopped.join("、")+"\n":"")+
+(prof.favs.length?"お気に入り："+prof.favs.join("、")+"\n":"")+
+(prof.imps.length?"感想メモ：\n"+prof.imps.join("\n")+"\n":"")+
+(mood?"いまの気分・感想："+mood+"\n":"")+
+(!prof.total&&!mood?"読書記録はまだありません。\n":"");
+var system=AI_SYSTEM+"\nあなたは読書の相棒です。読者の記録から好みを推定し、候補リストにある作品だけをすすめてください。"+
+"中断した作品からは、合わなかった可能性も考えてください。記録が少ない場合は、その旨を正直に述べてください。"+
+"回答は次のJSON形式だけを返してください。\n"+
+'{"taste":"好みの読み取り（2〜3文）","next":{"id":作品ID,"reason":"次の一冊にすすめる理由（2文）"},'+
+'"plan":[{"id":作品ID,"when":"読む順番・時期（例：1冊目・今週）","reason":"理由（1文）"}],'+
+'"advice":"読み方の助言（1〜2文）"}\nplanは3〜5件、読む順番に並べてください。nextはplanの最初と同じでも構いません。'+
+"\n\n\n"+profileText+"\n\n"+catalogText;
+aiChat([{role:"system",content:system},
+{role:"user",content:"次の一冊と、読む順番の計画をください。"}],{maxTokens:1800,temperature:0.7})
+.then(function(t){
+var j=null,m=t.match(/\{[\s\S]*\}/);
+if(m){ try{ j=JSON.parse(m[0]);}catch(e){}}
+if(!j){ out.innerHTML='<div class="ai-out">'+esc(t)+'</div>'; return;}
+function pickBtn(id,reason,label){
+var w=byId[id]; if(!w) return "";
+return '<button class="pick" data-work="'+w.id+'">'+miniHTML(w)+
+'<span><span class="pt">'+esc(w.title)+'</span> <span style="color:var(--sub);font-size:13.5px">'+esc(w.author)+'</span>'+
+(label?' <span class="tag sky">'+esc(label)+'</span>':"")+
+'<span class="pr" style="display:block">'+esc(reason||"")+'</span></span></button>';
+}
+var html="";
+if(j.taste) html+='<div class="ai-out">'+esc(j.taste)+'</div>';
+if(j.next&&byId[j.next.id])
+html+='<h4 style="margin:16px 0 8px;font-size:14px;letter-spacing:.08em">次の一冊</h4>'+
+'<div class="plan-list" style="margin-top:0">'+pickBtn(j.next.id,j.next.reason,"")+'</div>';
+if(Array.isArray(j.plan)&&j.plan.length)
+html+='<h4 style="margin:16px 0 8px;font-size:14px;letter-spacing:.08em">読む順番の計画</h4><div class="plan-list" style="margin-top:0">'+
+j.plan.map(function(p){ return pickBtn(p.id,p.reason,p.when);}).join("")+'</div>';
+if(j.advice) html+='<p class="note" style="margin-top:14px">'+esc(j.advice)+'</p>';
+if(!prof.total)
+html+='<p class="note" style="margin-top:10px">記録が増えるほど、好みの読み取りが正確になります。作品ページの感想メモも材料になります。</p>';
+out.innerHTML=html||'<div class="ai-out">'+esc(t)+'</div>';
+}).catch(function(err){ labError(out,err);});
+}
+$("#companionBtn").addEventListener("click",runCompanion);
+$("#companionMood").addEventListener("keydown",function(e){
+if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); runCompanion();}
+});
+
+/* ---- 6) 音読の配役 ---- */
+function castEffective(){ return!!settings.ttsCast &&!!aiState.key &&!!aiState.model;}
+function planNeeded(){ return naturalEffective()||castEffective();}
+function castVoiceFor(speaker,plan){
+if(!speaker||speaker==="地の文"||speaker==="ナレーション"||speaker==="不明") return null;
+if(!tts.castVoices) tts.castVoices={};
+if(!tts.castVoices[speaker]){
+var h=0; for(var i=0;i<speaker.length;i++) h=(h*31+speaker.charCodeAt(i))>>>0;
+tts.castVoices[speaker]={
+pitchMul:clampNum(plan&&plan.castPitchMul,0.72,1.35,0.85+(h%36)/100),
+rateMul:clampNum(plan&&plan.castRateMul,0.85,1.15,0.94+(h%13)/100)
+};
+}
+return tts.castVoices[speaker];
+}
+$("#ttsCast").addEventListener("click",function(){
+settings.ttsCast=!settings.ttsCast;
+persistState();
+tts.plan={}; tts.planPending={}; tts.castVoices={};
+syncTtsButtons();
+if(settings.ttsCast&&!castEffective()){
+ttsStatus("配役はAI設定が必要です。AI相談画面でAPIキーとモデルを設定してください。未設定のまま音読すると通常の音読になります。");
+}else if(settings.ttsCast){
+ttsStatus("配役：AIが会話文ごとに登場人物を推定し、人物ごとに声の高さ・速度を変えて読み分けます。");
+if(tts.playing) maybePrefetchPlan();
+}else{
+ttsStatus("配役をオフにしました。");
+}
+});
+
 
 /* ================= init ================= */
 initAiConfig();
